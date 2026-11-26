@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
   import { onMount } from 'svelte';
   import parting from '../../images/film/film-01-parting-1280.webp';
   import sections from '../../images/film/film-02-sections-1280.webp';
@@ -11,11 +12,41 @@
   // frames sideways; reduced motion gets a native horizontal scroller instead. `focus` keeps the
   // people in view when phones crop the 16:9 frames to portrait.
   const moments = [
-    { title: 'The consultation', line: 'We map the parting, size and length with you.', image: parting, focus: '50% 50%', alt: 'A stylist draws a centre parting through a client’s natural hair in a blush salon' },
-    { title: 'The sections', line: 'Clean lines, close to the scalp.', image: sections, focus: '32% 50%', alt: 'The stylist lifts a square section while the first braids hang finished at the back' },
-    { title: 'The braiding', line: 'By hand, strand by strand. Braids typically take four to six hours.', image: hands, focus: '42% 50%', alt: 'Close-up of the stylist’s fingers plaiting a knotless braid beside the client’s cheek' },
-    { title: 'The mirror', line: 'Together you check the finish before you leave the chair.', image: mirror, focus: '43% 50%', alt: 'The client smiles at her finished braids in an oval brass mirror' },
-    { title: 'The crown', line: 'You leave looking like yourself, only more.', image: crown, focus: '80% 50%', alt: 'The client stands by the window wearing her finished waist-length knotless braids' }
+    {
+      title: 'The consultation',
+      line: 'We map the parting, size and length with you.',
+      image: parting,
+      focus: '50% 50%',
+      alt: 'A stylist draws a centre parting through a client’s natural hair in a blush salon'
+    },
+    {
+      title: 'The sections',
+      line: 'Clean lines, close to the scalp.',
+      image: sections,
+      focus: '32% 50%',
+      alt: 'The stylist lifts a square section while the first braids hang finished at the back'
+    },
+    {
+      title: 'The braiding',
+      line: 'By hand, strand by strand. Braids typically take four to six hours.',
+      image: hands,
+      focus: '42% 50%',
+      alt: 'Close-up of the stylist’s fingers plaiting a knotless braid beside the client’s cheek'
+    },
+    {
+      title: 'The mirror',
+      line: 'Together you check the finish before you leave the chair.',
+      image: mirror,
+      focus: '43% 50%',
+      alt: 'The client smiles at her finished braids in an oval brass mirror'
+    },
+    {
+      title: 'The crown',
+      line: 'You leave looking like yourself, only more.',
+      image: crown,
+      focus: '80% 50%',
+      alt: 'The client stands by the window wearing her finished waist-length knotless braids'
+    }
   ];
 
   let section: HTMLElement;
@@ -74,7 +105,9 @@
 
       {#each moments as moment, index (moment.title)}
         <figure class="ritual-card">
-          <div class="ritual-photo"><img src={moment.image} alt={moment.alt} style:--focus={moment.focus} width="1280" height="720" loading="lazy" /></div>
+          <div class="ritual-photo">
+            <img src={moment.image} alt={moment.alt} style:--focus={moment.focus} width="1280" height="720" loading="lazy" />
+          </div>
           <figcaption>
             <span class="ritual-number">0{index + 1}</span>
             <span class="ritual-title">{moment.title}</span>
@@ -86,7 +119,9 @@
       <div class="ritual-end">
         <h3>Ready <em>when you are.</em></h3>
         <p>Choose a look, send a request, and a stylist confirms your time after checking the diary.</p>
-        <a class="button button-solid" href="/appointments" {@attach magnetic()}>Request a booking <span aria-hidden="true">↗</span></a>
+        <a class="button button-solid" href={resolve('/appointments')} {@attach magnetic()}>
+          Request a booking <span aria-hidden="true">↗</span>
+        </a>
       </div>
     </div>
     <div class="ritual-progress" aria-hidden="true"><i style:transform={`scaleX(${progress})`}></i></div>

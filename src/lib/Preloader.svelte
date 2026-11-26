@@ -58,7 +58,6 @@
       document.documentElement.classList.remove('is-loading');
     };
   });
-
 </script>
 
 {#if visible}
@@ -72,7 +71,9 @@
         </svg>
         <p class="leader-title">Crown <em>&amp;</em> Curls</p>
       </div>
-      <p class="leader-bottom"><span>Braids · Wigs · Natural hair</span><span class="leader-tc">{String(Math.round(progress * 100)).padStart(3, '0')}</span></p>
+      <p class="leader-bottom">
+        <span>Braids · Wigs · Natural hair</span><span class="leader-tc">{String(Math.round(progress * 100)).padStart(3, '0')}</span>
+      </p>
     </div>
   </div>
 {/if}

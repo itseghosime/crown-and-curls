@@ -1,9 +1,10 @@
 <script lang="ts">
+  import type { ResolvedPathname } from '$app/types';
   import { reveal } from '$lib/reveal';
 
   // A look in an arch frame. Services without their own photograph get a typographic arch rather
   // than borrowing another service's photo.
-  type Props = { href: string; name: string; meta?: string; image?: { src: string; alt: string }; index?: number };
+  type Props = { href: ResolvedPathname; name: string; meta?: string; image?: { src: string; alt: string }; index?: number };
   let { href, name, meta, image, index = 0 }: Props = $props();
 </script>
 

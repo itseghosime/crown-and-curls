@@ -10,7 +10,12 @@
   onMount(() => {
     if (prefersReducedMotion() || !window.matchMedia('(pointer: fine)').matches) return;
     enabled = true;
-    let x = -100, y = -100, rx = -100, ry = -100, scale = 1, targetScale = 1;
+    let x = -100,
+      y = -100,
+      rx = -100,
+      ry = -100,
+      scale = 1,
+      targetScale = 1;
     let raf = 0;
 
     const move = (event: PointerEvent) => {

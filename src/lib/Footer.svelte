@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
   import { onMount } from 'svelte';
   import { magnetic, prefersReducedMotion, smoothScroll } from '$lib/motion';
 
@@ -73,7 +74,7 @@
       <p class="eyebrow">Ugbowo, Benin City</p>
       <h2>Your chair <em>is waiting.</em></h2>
     </div>
-    <a class="footer-orb" href="/appointments" {@attach magnetic(0.35)} data-cursor="Book">
+    <a class="footer-orb" href={resolve('/appointments')} {@attach magnetic(0.35)} data-cursor="Book">
       <svg viewBox="0 0 120 120" aria-hidden="true">
         <defs><path id="orb-ring" d="M60,60 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0" /></defs>
         <text><textPath href="#orb-ring">Request a booking · Request a booking · </textPath></text>
@@ -85,16 +86,16 @@
   <div class="shell footer-grid">
     <nav aria-label="Explore">
       <p class="footer-label">Explore</p>
-      <a href="/styles">All styles</a>
-      <a href="/#styles">Signature styles</a>
-      <a href="/#ritual">The ritual</a>
-      <a href="/gallery">Gallery</a>
+      <a href={resolve('/styles')}>All styles</a>
+      <a href={resolve('/#styles')}>Signature styles</a>
+      <a href={resolve('/#ritual')}>The ritual</a>
+      <a href={resolve('/gallery')}>Gallery</a>
     </nav>
     <nav aria-label="Booking">
       <p class="footer-label">Booking</p>
-      <a href="/appointments">Request a booking</a>
-      <a href="/appointments">Change or cancel</a>
-      <a href="/visit">Visit &amp; help</a>
+      <a href={resolve('/appointments')}>Request a booking</a>
+      <a href={resolve('/appointments')}>Change or cancel</a>
+      <a href={resolve('/visit')}>Visit &amp; help</a>
     </nav>
     <div>
       <p class="footer-label">The salon</p>
@@ -104,14 +105,23 @@
     <button class="footer-top" type="button" onclick={toTop} aria-label="Back to top">
       <svg viewBox="0 0 48 48" aria-hidden="true">
         <circle cx="24" cy="24" r="22" class="footer-top-track" />
-        <circle cx="24" cy="24" r="22" class="footer-top-ring" style:stroke-dasharray={RING} style:stroke-dashoffset={RING * (1 - scrolled)} />
+        <circle
+          cx="24"
+          cy="24"
+          r="22"
+          class="footer-top-ring"
+          style:stroke-dasharray={RING}
+          style:stroke-dashoffset={RING * (1 - scrolled)}
+        />
       </svg>
       <span aria-hidden="true">↑</span>
     </button>
   </div>
 
   <p class="footer-giant" bind:this={giant} aria-label="Crown and Curls">
-    {#each letters as letter, index (index)}<span aria-hidden="true" class:amp={letter === '&'}>{letter === ' ' ? ' ' : letter}</span>{/each}
+    {#each letters as letter, index (index)}<span aria-hidden="true" class:amp={letter === '&'}>
+        {letter === ' ' ? ' ' : letter}
+      </span>{/each}
   </p>
 
   <div class="shell footer-base">
