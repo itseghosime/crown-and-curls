@@ -39,4 +39,4 @@ All public pages use the shared SvelteKit layout and style guide. The staff inte
 
 ## Local preview
 
-Use `npm run dev` for editing. Run `npm run check` and `npm run build` before delivery. `npm run preview` serves the built public site. The public routes are prerendered. Choose the deployment and authentication approach before adding protected staff routes.
+Use `npm run dev` for editing. Before delivery run `npm run check` (types and Svelte), `npm run lint` (Prettier and ESLint) and `npm test` (builds, then runs the Playwright smoke tests in `tests/` on desktop, phone and reduced motion). `npm run format` applies Prettier. `.github/workflows/ci.yml` runs the same checks on every push to `main` and every pull request. Internal links use `resolve()` from `$app/paths` or the typed helpers in `src/lib/links.ts`. `npm run preview` serves the built public site. The public routes are prerendered. Choose the deployment and authentication approach before adding protected staff routes.
