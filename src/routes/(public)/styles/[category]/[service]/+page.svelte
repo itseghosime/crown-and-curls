@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
+  import { bookLink, styleLink } from '$lib/links';
   import type { PageProps } from './$types';
   import { guides } from '$lib/service-guides';
   import { reveal } from '$lib/reveal';
@@ -8,7 +10,7 @@
 
   let { data }: PageProps = $props();
   let guide = $derived(guides[data.category.slug]);
-  let appointment = $derived('/appointments?service=' + encodeURIComponent(data.category.slug + '/' + data.service.slug));
+  let appointment = $derived(bookLink(data.category.slug + '/' + data.service.slug));
 </script>
 
 <svelte:head>
@@ -17,7 +19,9 @@
 </svelte:head>
 
 <section class="svc-hero">
-  <div class="shell style-back"><a class="text-link" href={'/styles/' + data.category.slug}><span aria-hidden="true">←</span> {data.category.name}</a></div>
+  <div class="shell style-back">
+    <a class="text-link" href={styleLink(data.category.slug)}><span aria-hidden="true">←</span> {data.category.name}</a>
+  </div>
   <div class="shell svc-hero-inner">
     <figure class="svc-photo" class:is-type={!data.service.image}>
       {#if data.service.image}
@@ -36,12 +40,18 @@
       <h1>{data.service.name}</h1>
       <p class="svc-note">{data.service.note ?? guide.decide}</p>
       <dl class="svc-facts">
-        <div><dt>Time</dt><dd>{data.service.duration ?? 'Confirmed when you book'}</dd></div>
-        <div><dt>Confirmed by</dt><dd>A stylist, after checking the diary</dd></div>
+        <div>
+          <dt>Time</dt>
+          <dd>{data.service.duration ?? 'Confirmed when you book'}</dd>
+        </div>
+        <div>
+          <dt>Confirmed by</dt>
+          <dd>A stylist, after checking the diary</dd>
+        </div>
       </dl>
       <div class="svc-actions">
         <a class="button button-solid" href={appointment}>Request this service <span aria-hidden="true">↗</span></a>
-        <a class="text-link" href="/visit">Questions? Visit &amp; help <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href={resolve('/visit')}>Questions? Visit &amp; help <span aria-hidden="true">↗</span></a>
       </div>
     </div>
   </div>
@@ -55,11 +65,17 @@
       <div class="looks-head">
         <p class="eyebrow">{data.category.name}</p>
         <h2 id="related-title" {@attach reveal}>More <em>looks.</em></h2>
-        <a class="text-link" href={'/styles/' + data.category.slug}>See all <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href={styleLink(data.category.slug)}>See all <span aria-hidden="true">↗</span></a>
       </div>
       <div class="style-grid">
         {#each data.related as related, index (related.slug)}
-          <StyleCard href={'/styles/' + data.category.slug + '/' + related.slug} name={related.name} meta={related.duration} image={related.image} {index} />
+          <StyleCard
+            href={styleLink(data.category.slug, related.slug)}
+            name={related.name}
+            meta={related.duration}
+            image={related.image}
+            {index}
+          />
         {/each}
       </div>
     </div>

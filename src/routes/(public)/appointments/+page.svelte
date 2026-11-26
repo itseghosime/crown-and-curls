@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
+  import { lookLink } from '$lib/links';
   import { browser } from '$app/environment';
   import { page } from '$app/state';
   import { categories } from '$lib/catalog';
@@ -7,7 +9,9 @@
   import portrait from '../../../../images/updo-front.webp';
   import '../pages.css';
 
-  const services = categories.flatMap(category => category.services.map(service => ({ ...service, value: category.slug + '/' + service.slug, category })));
+  const services = categories.flatMap(category =>
+    category.services.map(service => ({ ...service, value: category.slug + '/' + service.slug, category }))
+  );
   const formUrl = import.meta.env.VITE_ENQUIRY_FORM_URL?.trim();
   const serviceParam = import.meta.env.VITE_ENQUIRY_SERVICE_PARAM?.trim();
   // A look chosen on a style page arrives as ?service=category/slug. The visitor can still change it
@@ -34,15 +38,24 @@
   });
 
   const next = [
-    { title: 'You send a request', text: 'Through the salon’s enquiry form, with your contact details, the look and the days that suit you.' },
-    { title: 'The salon reads it', text: 'Your enquiry is logged and acknowledged, and anything that needs a closer look is flagged for a person.' },
+    {
+      title: 'You send a request',
+      text: 'Through the salon’s enquiry form, with your contact details, the look and the days that suit you.'
+    },
+    {
+      title: 'The salon reads it',
+      text: 'Your enquiry is logged and acknowledged, and anything that needs a closer look is flagged for a person.'
+    },
     { title: 'A stylist confirms', text: 'A stylist checks the diary and contacts you to agree a time. Nothing is booked until then.' }
   ];
 </script>
 
 <svelte:head>
   <title>Appointments | Crown &amp; Curls</title>
-  <meta name="description" content="Request an appointment at Crown & Curls in Ugbowo, Benin City. Choose your look and a stylist confirms your time after checking the diary." />
+  <meta
+    name="description"
+    content="Request an appointment at Crown & Curls in Ugbowo, Benin City. Choose your look and a stylist confirms your time after checking the diary."
+  />
 </svelte:head>
 
 <section class="book">
@@ -88,26 +101,37 @@
             </select>
           </div>
           {#if chosen}
-            <a class="book-chosen" href={'/styles/' + chosen.value}>
-              {#if chosen.image}<img src={chosen.image.src} alt="" width="860" height="1075" />{:else}<span class="book-chosen-mark" aria-hidden="true">{chosen.name.charAt(0)}</span>{/if}
-              <span><small>{chosen.category.name}</small><strong>{chosen.name}</strong><em>{chosen.duration ?? 'Time confirmed when you book'}</em></span>
+            <a class="book-chosen" href={lookLink(chosen.value)}>
+              {#if chosen.image}<img src={chosen.image.src} alt="" width="860" height="1075" />{:else}<span
+                  class="book-chosen-mark"
+                  aria-hidden="true"
+                >
+                  {chosen.name.charAt(0)}
+                </span>{/if}
+              <span>
+                <small>{chosen.category.name}</small><strong>{chosen.name}</strong><em>
+                  {chosen.duration ?? 'Time confirmed when you book'}
+                </em>
+              </span>
               <span aria-hidden="true">↗</span>
             </a>
           {:else}
-            <p class="book-hint">Not sure? Describe the look in your enquiry, or <a href="/styles">browse the styles</a>.</p>
+            <p class="book-hint">Not sure? Describe the look in your enquiry, or <a href={resolve('/styles')}>browse the styles</a>.</p>
           {/if}
         </div>
       {:else}
         <div class="book-step">
           <p class="book-label"><span>02</span> Tell us what to change</p>
-          <p class="book-hint">Include the name, day and look of your existing appointment and what you would like instead. A stylist confirms any new time.</p>
+          <p class="book-hint">
+            Include the name, day and look of your existing appointment and what you would like instead. A stylist confirms any new time.
+          </p>
         </div>
       {/if}
 
       <div class="book-step">
         <p class="book-label"><span>03</span> Send the enquiry</p>
         {#if formLink}
-          <a class="button button-solid book-send" href={formLink}>Open enquiry form <span aria-hidden="true">↗</span></a>
+          <a class="button button-solid book-send" href={formLink} rel="external">Open enquiry form <span aria-hidden="true">↗</span></a>
         {:else}
           <p class="book-closed">The shared enquiry form is not connected yet. Please check back soon.</p>
         {/if}
@@ -122,7 +146,11 @@
     <h2 id="next-title" {@attach reveal}>Three steps to <em>your crown.</em></h2>
     <ol class="steps-list">
       {#each next as step, index (step.title)}
-        <li {@attach reveal} style:--i={index}><span>0{index + 1}</span><h3>{step.title}</h3><p>{step.text}</p></li>
+        <li {@attach reveal} style:--i={index}>
+          <span>0{index + 1}</span>
+          <h3>{step.title}</h3>
+          <p>{step.text}</p>
+        </li>
       {/each}
     </ol>
   </div>

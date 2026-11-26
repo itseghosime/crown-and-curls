@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
+  import { styleLink } from '$lib/links';
   import { categories } from '$lib/catalog';
   import { guides } from '$lib/service-guides';
   import { drift, tilt } from '$lib/motion';
@@ -10,18 +12,29 @@
   let query = $state('');
 
   function normalize(value: string) {
-    return value.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    return value
+      .toLowerCase()
+      .replace(/[’']/g, '')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
   }
 
   let words = $derived(normalize(query).split(' ').filter(Boolean));
-  let results = $derived(categories.flatMap(category => category.services
-    .filter(service => words.every(word => normalize(category.name + ' ' + service.name).includes(word)))
-    .map(service => ({ ...service, category }))));
+  let results = $derived(
+    categories.flatMap(category =>
+      category.services
+        .filter(service => words.every(word => normalize(category.name + ' ' + service.name).includes(word)))
+        .map(service => ({ ...service, category }))
+    )
+  );
 </script>
 
 <svelte:head>
   <title>Styles &amp; services | Crown &amp; Curls</title>
-  <meta name="description" content="Braids, wigs, natural hair, twists, locs and more at Crown & Curls in Ugbowo, Benin City. Find your look, then request a time." />
+  <meta
+    name="description"
+    content="Braids, wigs, natural hair, twists, locs and more at Crown & Curls in Ugbowo, Benin City. Find your look, then request a time."
+  />
 </svelte:head>
 
 <section class="styles-hero">
@@ -48,11 +61,19 @@
     {#if results.length}
       <div class="style-grid">
         {#each results as service, index (service.category.slug + '/' + service.slug)}
-          <StyleCard href={'/styles/' + service.category.slug + '/' + service.slug} name={service.name} meta={service.category.name} image={service.image} {index} />
+          <StyleCard
+            href={styleLink(service.category.slug, service.slug)}
+            name={service.name}
+            meta={service.category.name}
+            image={service.image}
+            {index}
+          />
         {/each}
       </div>
     {:else}
-      <p class="styles-empty">Nothing matches “{query}”. Try a shorter word, or <a href="/appointments">describe the look in your request</a>.</p>
+      <p class="styles-empty">
+        Nothing matches “{query}”. Try a shorter word, or <a href={resolve('/appointments')}>describe the look in your request</a>.
+      </p>
     {/if}
   </section>
 {:else}
@@ -61,22 +82,31 @@
       {@const guide = guides[category.slug]}
       {@const [lead, rest] = category.name.split(' & ')}
       <article class="family" class:family-flip={index % 2 === 1} id={category.slug} aria-labelledby={category.slug + '-title'}>
-        <a class="family-photo" href={'/styles/' + category.slug} tabindex="-1" aria-hidden="true" data-cursor="Open">
+        <a class="family-photo" href={styleLink(category.slug)} tabindex="-1" aria-hidden="true" data-cursor="Open">
           {#if category.image}
-            <span class="family-frame" {@attach drift(8)} {@attach tilt(4)}><img src={category.image.src} alt="" width="860" height="1075" loading="lazy" /></span>
+            <span class="family-frame" {@attach drift(8)} {@attach tilt(4)}>
+              <img src={category.image.src} alt="" width="860" height="1075" loading="lazy" />
+            </span>
           {/if}
           <span class="family-number">{String(index + 1).padStart(2, '0')}</span>
         </a>
         <div class="family-copy">
           <p class="eyebrow">{category.services.length} services</p>
-          <h2 id={category.slug + '-title'} {@attach reveal}><a href={'/styles/' + category.slug}>{lead}{#if rest}{' '}<em>&amp; {rest}</em>{/if}</a></h2>
+          <h2 id={category.slug + '-title'} {@attach reveal}>
+            <a href={styleLink(category.slug)}>
+              {lead}
+              {#if rest}<em>&amp; {rest}</em>{/if}
+            </a>
+          </h2>
           <p>{guide.intro}</p>
           <ul class="family-services">
             {#each category.services.slice(0, 6) as service (service.slug)}
-              <li><a href={'/styles/' + category.slug + '/' + service.slug}>{service.name}</a></li>
+              <li><a href={styleLink(category.slug, service.slug)}>{service.name}</a></li>
             {/each}
           </ul>
-          <a class="button button-outline" href={'/styles/' + category.slug}>All {category.name.toLowerCase()} <span aria-hidden="true">↗</span></a>
+          <a class="button button-outline" href={styleLink(category.slug)}>
+            All {category.name.toLowerCase()} <span aria-hidden="true">↗</span>
+          </a>
         </div>
       </article>
     {/each}

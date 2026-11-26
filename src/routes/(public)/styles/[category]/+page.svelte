@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
+  import { styleLink } from '$lib/links';
   import type { PageProps } from './$types';
   import { guides } from '$lib/service-guides';
   import { drift } from '$lib/motion';
@@ -19,14 +21,17 @@
 </svelte:head>
 
 <section class="cat-hero">
-  <div class="shell style-back"><a class="text-link" href="/styles"><span aria-hidden="true">←</span> All styles</a></div>
+  <div class="shell style-back"><a class="text-link" href={resolve('/styles')}><span aria-hidden="true">←</span> All styles</a></div>
   <div class="shell cat-hero-inner">
     <div class="cat-hero-copy">
       <p class="eyebrow">Category {number(data.index + 1)} / {number(data.total)} · {data.category.services.length} services</p>
-      <h1>{title[0]}{#if title[1]}{' '}<em>&amp; {title[1]}</em>{/if}</h1>
+      <h1>
+        {title[0]}
+        {#if title[1]}<em>&amp; {title[1]}</em>{/if}
+      </h1>
       <p>{guide.intro}</p>
       <div class="cat-hero-actions">
-        <a class="button button-solid" href="/appointments">Request a booking <span aria-hidden="true">↗</span></a>
+        <a class="button button-solid" href={resolve('/appointments')}>Request a booking <span aria-hidden="true">↗</span></a>
         <a class="text-link" href="#looks">See the looks <span aria-hidden="true">↓</span></a>
       </div>
     </div>
@@ -46,7 +51,13 @@
     </div>
     <div class="style-grid">
       {#each data.category.services as service, index (service.slug)}
-        <StyleCard href={'/styles/' + data.category.slug + '/' + service.slug} name={service.name} meta={service.duration} image={service.image} {index} />
+        <StyleCard
+          href={styleLink(data.category.slug, service.slug)}
+          name={service.name}
+          meta={service.duration}
+          image={service.image}
+          {index}
+        />
       {/each}
     </div>
   </div>
@@ -55,7 +66,7 @@
 <StylePrep decide={guide.decide} prepare={guide.prepare} bring={guide.bring} />
 
 <nav class="next-family" aria-label="Next category">
-  <a class="shell next-family-link" href={'/styles/' + data.next.slug}>
+  <a class="shell next-family-link" href={styleLink(data.next.slug)}>
     <span class="eyebrow">Next category</span>
     <span class="next-family-name">{data.next.name} <span aria-hidden="true">→</span></span>
     {#if data.next.image}<img src={data.next.image.src} alt="" width="860" height="1075" loading="lazy" />{/if}

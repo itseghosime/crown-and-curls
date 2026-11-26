@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { bookLink, lookLink, styleLink } from '$lib/links';
+  import type { ResolvedPathname } from '$app/types';
+  import { resolve } from '$app/paths';
   import { onMount, tick } from 'svelte';
   import { categories } from '$lib/catalog';
   import { prefersReducedMotion } from '$lib/motion';
@@ -15,39 +18,100 @@
   import crown from '../../../../images/film/film-05-crown-1280.webp';
   import '../pages.css';
 
-  type Shot = { src: string; alt: string; title: string; group: string; shelf: string; href: string; book?: string; w: number; h: number; film?: boolean };
+  type Shot = {
+    src: string;
+    alt: string;
+    title: string;
+    group: string;
+    shelf: string;
+    href: ResolvedPathname;
+    book?: string;
+    w: number;
+    h: number;
+    film?: boolean;
+  };
 
   // Filters group the ten catalogue families into a few shelves so each one holds several photos.
   const shelfFor = (slug: string, service: string) =>
-    service === 'braided-updo' || slug === 'bridal-and-occasion' ? 'Updos & bridal'
-    : slug === 'braids' || slug === 'children' ? 'Braids'
-    : slug === 'wigs' || slug === 'weaves-and-extensions' ? 'Wigs & weaves'
-    : slug === 'wash-and-styling' || slug === 'cuts-colour-and-relaxers' ? 'Sets & colour'
-    : 'Natural & locs';
+    service === 'braided-updo' || slug === 'bridal-and-occasion'
+      ? 'Updos & bridal'
+      : slug === 'braids' || slug === 'children'
+        ? 'Braids'
+        : slug === 'wigs' || slug === 'weaves-and-extensions'
+          ? 'Wigs & weaves'
+          : slug === 'wash-and-styling' || slug === 'cuts-colour-and-relaxers'
+            ? 'Sets & colour'
+            : 'Natural & locs';
 
   // Every photograph stays tied to the service it shows. Catalogue images come first, then the
   // extra braided-updo angles, then the film frames of one appointment.
-  const seen = new Set<string>();
   const shots: Shot[] = [];
   const add = (shot: Shot) => {
-    if (seen.has(shot.src)) return;
-    seen.add(shot.src);
+    if (shots.some(existing => existing.src === shot.src)) return;
     shots.push(shot);
   };
   for (const category of categories) {
     for (const service of category.services) {
       if (!service.image) continue;
-      add({ src: service.image.src, alt: service.image.alt, title: service.name, group: category.name, shelf: shelfFor(category.slug, service.slug), href: `/styles/${category.slug}/${service.slug}`, book: `${category.slug}/${service.slug}`, w: 860, h: 1075 });
+      add({
+        src: service.image.src,
+        alt: service.image.alt,
+        title: service.name,
+        group: category.name,
+        shelf: shelfFor(category.slug, service.slug),
+        href: styleLink(category.slug, service.slug),
+        book: `${category.slug}/${service.slug}`,
+        w: 860,
+        h: 1075
+      });
     }
   }
-  const updo = { group: 'Braids & cornrows', shelf: 'Updos & bridal', href: '/styles/braids/braided-updo', book: 'braids/braided-updo' };
-  add({ ...updo, src: updoMood, alt: 'Three-quarter back view of cornrows swept into a high braided bun', title: 'Braided updo', w: 860, h: 1075 });
-  add({ ...updo, src: updoFront, alt: 'Front view of a high braided bun with cornrows rising from the hairline', title: 'Braided updo, front', w: 591, h: 741 });
+  const updo = { group: 'Braids & cornrows', shelf: 'Updos & bridal', href: lookLink('braids/braided-updo'), book: 'braids/braided-updo' };
+  add({
+    ...updo,
+    src: updoMood,
+    alt: 'Three-quarter back view of cornrows swept into a high braided bun',
+    title: 'Braided updo',
+    w: 860,
+    h: 1075
+  });
+  add({
+    ...updo,
+    src: updoFront,
+    alt: 'Front view of a high braided bun with cornrows rising from the hairline',
+    title: 'Braided updo, front',
+    w: 591,
+    h: 741
+  });
   add({ ...updo, src: updoSide, alt: 'Profile of a high braided bun showing its height', title: 'Braided updo, profile', w: 591, h: 741 });
-  add({ ...updo, src: updoBack, alt: 'Rear view of cornrows climbing from the nape into a braided bun', title: 'Braided updo, back', w: 591, h: 741 });
-  add({ ...updo, src: updoDetail, alt: 'Close detail of cornrow partings leading into the bun', title: 'Braided updo, detail', w: 720, h: 640 });
-  add({ src: knotlessMood, alt: 'Side profile with long knotless braids swept over one shoulder', title: 'Knotless braids', group: 'Braids & cornrows', shelf: 'Braids', href: '/styles/braids/knotless-braids', book: 'braids/knotless-braids', w: 860, h: 1075 });
-  const film = { group: 'In the chair', shelf: 'In the chair', href: '/#ritual', w: 1280, h: 720, film: true };
+  add({
+    ...updo,
+    src: updoBack,
+    alt: 'Rear view of cornrows climbing from the nape into a braided bun',
+    title: 'Braided updo, back',
+    w: 591,
+    h: 741
+  });
+  add({
+    ...updo,
+    src: updoDetail,
+    alt: 'Close detail of cornrow partings leading into the bun',
+    title: 'Braided updo, detail',
+    w: 720,
+    h: 640
+  });
+  add({
+    src: knotlessMood,
+    alt: 'Side profile with long knotless braids swept over one shoulder',
+    title: 'Knotless braids',
+    group: 'Braids & cornrows',
+    shelf: 'Braids',
+    href: lookLink('braids/knotless-braids'),
+    book: 'braids/knotless-braids',
+    w: 860,
+    h: 1075
+  });
+  const film = { group: 'In the chair', shelf: 'In the chair', href: resolve('/#ritual'), w: 1280, h: 720, film: true };
   add({ ...film, src: parting, alt: 'A stylist draws a centre parting through a client’s natural hair', title: 'The consultation' });
   add({ ...film, src: sections, alt: 'The stylist lifts a square section while the first braids hang finished', title: 'The sections' });
   add({ ...film, src: hands, alt: 'Close-up of the stylist’s fingers plaiting a knotless braid', title: 'The braiding' });
@@ -103,7 +167,11 @@
   async function choose(group: string) {
     if (group === filter) return;
     const swap = () => (filter = group);
-    if (document.startViewTransition && !prefersReducedMotion()) document.startViewTransition(async () => { swap(); await tick(); });
+    if (document.startViewTransition && !prefersReducedMotion())
+      document.startViewTransition(async () => {
+        swap();
+        await tick();
+      });
     else swap();
   }
 </script>
@@ -112,7 +180,10 @@
 
 <svelte:head>
   <title>Gallery | Crown &amp; Curls</title>
-  <meta name="description" content="Finished braids, wigs, natural hair, twists, locs and bridal looks from Crown & Curls in Ugbowo, Benin City." />
+  <meta
+    name="description"
+    content="Finished braids, wigs, natural hair, twists, locs and bridal looks from Crown & Curls in Ugbowo, Benin City."
+  />
 </svelte:head>
 
 <section class="gal-hero">
@@ -121,7 +192,9 @@
     <h1>Every <em>finish.</em></h1>
     <div class="gal-filters" role="group" aria-label="Filter the gallery">
       {#each groups as group (group)}
-        <button type="button" aria-pressed={filter === group} onclick={() => choose(group)}>{group}{#if group !== 'All'}<small>{shots.filter(shot => shot.shelf === group).length}</small>{/if}</button>
+        <button type="button" aria-pressed={filter === group} onclick={() => choose(group)}>
+          {group}{#if group !== 'All'}<small>{shots.filter(shot => shot.shelf === group).length}</small>{/if}
+        </button>
       {/each}
     </div>
   </div>
@@ -129,7 +202,16 @@
 
 <section class="shell gal-wall" aria-label={filter === 'All' ? 'All photographs' : filter}>
   {#each visible as shot, index (shot.src)}
-    <button type="button" class="gal-item" class:gal-film={shot.film} style:--i={index % 8} style:view-transition-name={`shot-${shots.indexOf(shot)}`} onclick={event => show(index, event)} data-cursor="View" aria-label={'Open ' + shot.title}>
+    <button
+      type="button"
+      class="gal-item"
+      class:gal-film={shot.film}
+      style:--i={index % 8}
+      style:view-transition-name={`shot-${shots.indexOf(shot)}`}
+      onclick={event => show(index, event)}
+      data-cursor="View"
+      aria-label={'Open ' + shot.title}
+    >
       <img src={shot.src} alt={shot.alt} width={shot.w} height={shot.h} loading={index < 8 ? 'eager' : 'lazy'} />
       <span class="gal-caption"><strong>{shot.title}</strong><small>{shot.group}</small></span>
     </button>
@@ -138,7 +220,7 @@
 
 <section class="gal-end shell">
   <h2>Seen your <em>look?</em></h2>
-  <a class="button button-solid" href="/appointments">Request a booking <span aria-hidden="true">↗</span></a>
+  <a class="button button-solid" href={resolve('/appointments')}>Request a booking <span aria-hidden="true">↗</span></a>
 </section>
 
 <dialog class="gal-box" bind:this={dialog} aria-label="Photograph viewer" onclick={event => event.target === dialog && close()}>
@@ -150,7 +232,7 @@
         <strong>{open.title}</strong>
         <small>{open.group}</small>
         <span class="gal-box-actions">
-          {#if open.book}<a class="button button-solid" href={'/appointments?service=' + encodeURIComponent(open.book)}>Book this look <span aria-hidden="true">↗</span></a>{/if}
+          {#if open.book}<a class="button button-solid" href={bookLink(open.book)}>Book this look <span aria-hidden="true">↗</span></a>{/if}
           <a class="text-link" href={open.href}>{open.film ? 'See the ritual' : 'Details'} <span aria-hidden="true">↗</span></a>
         </span>
       </figcaption>

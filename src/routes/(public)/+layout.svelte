@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
   import { onMount } from 'svelte';
   import { afterNavigate, onNavigate } from '$app/navigation';
   import { page } from '$app/state';
@@ -19,13 +20,19 @@
 
   // Editorial bar: links left, wordmark centred, visit and booking right.
   const leftLinks = [
-    { href: '/styles', label: 'Styles' },
-    { href: '/#ritual', label: 'The ritual' },
-    { href: '/gallery', label: 'Gallery' }
+    { href: resolve('/styles'), label: 'Styles' },
+    { href: resolve('/#ritual'), label: 'The ritual' },
+    { href: resolve('/gallery'), label: 'Gallery' }
   ];
-  const menuLinks = [{ href: '/', label: 'Home' }, ...leftLinks, { href: '/visit', label: 'Visit' }, { href: '/appointments', label: 'Book now' }];
+  const menuLinks = [
+    { href: resolve('/'), label: 'Home' },
+    ...leftLinks,
+    { href: resolve('/visit'), label: 'Visit' },
+    { href: resolve('/appointments'), label: 'Book now' }
+  ];
 
-  const isCurrent = (href: string) => (href === '/' ? page.url.pathname === '/' : !href.includes('#') && page.url.pathname.startsWith(href));
+  const isCurrent = (href: string) =>
+    href === '/' ? page.url.pathname === '/' : !href.includes('#') && page.url.pathname.startsWith(href);
 
   onMount(() => {
     let lenis: Lenis | undefined;
@@ -92,20 +99,27 @@
 <Cursor />
 
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header" class:header-light={overHero && !menuOpen} class:header-solid={scrolled && !overHero && !menuOpen} class:header-hidden={hidden}>
+<header
+  class="site-header"
+  class:header-light={overHero && !menuOpen}
+  class:header-solid={scrolled && !overHero && !menuOpen}
+  class:header-hidden={hidden}
+>
   <div class="shell nav-bar">
     <nav class="nav-side" aria-label="Main navigation">
       {#each leftLinks as link (link.href)}
         <a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>{link.label}</a>
       {/each}
     </nav>
-    <a class="wordmark" href="/" aria-label="Crown and Curls home">
-      <svg class="wordmark-crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.5 4.6 8l4.4 4 3-6.5 3 6.5 4.4-4L21 17.5Z" /><path d="M4 20h16" /></svg>
+    <a class="wordmark" href={resolve('/')} aria-label="Crown and Curls home">
+      <svg class="wordmark-crown" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 17.5 4.6 8l4.4 4 3-6.5 3 6.5 4.4-4L21 17.5Z" /><path d="M4 20h16" />
+      </svg>
       <span>Crown <i>&amp;</i> Curls</span>
     </a>
     <div class="nav-side nav-end">
-      <a class="nav-visit" href="/visit" aria-current={isCurrent('/visit') ? 'page' : undefined}>Visit</a>
-      <a class="nav-book" href="/appointments" {@attach magnetic()}>Book now</a>
+      <a class="nav-visit" href={resolve('/visit')} aria-current={isCurrent('/visit') ? 'page' : undefined}>Visit</a>
+      <a class="nav-book" href={resolve('/appointments')} {@attach magnetic()}>Book now</a>
       <button class="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="site-menu" onclick={() => (menuOpen = !menuOpen)}>
         <span>{menuOpen ? 'Close' : 'Menu'}</span>
       </button>
