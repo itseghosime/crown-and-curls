@@ -109,93 +109,215 @@ const wigDetailImage = {
 function service(name: string, details: Omit<Partial<Service>, 'name'> = {}): Service {
   return {
     name,
-    slug: name.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+    slug: name
+      .toLowerCase()
+      .replace(/&/g, ' and ')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, ''),
     ...details
   };
 }
 
 export const categories: Category[] = [
   {
-    name: 'Braids & cornrows', slug: 'braids', image: braidImage,
+    name: 'Braids & cornrows',
+    slug: 'braids',
+    image: braidImage,
     services: [
-      service('Knotless braids', { image: braidImage, duration: 'Typically 4–6 hours', note: 'Tell us your preferred braid size and length, and ask whether to bring extensions.' }),
-      service('French curl braids', { image: frenchCurlImage, note: 'Tell us how long you want the braided section and how full the curls should be. Bring a reference if you have one.' }),
-      service('Box braids', { image: { src: photoBoxBraids, alt: "Rear three-quarter view of medium box braids showing square parts, anchored roots and tapered tips" } }),
+      service('Knotless braids', {
+        image: braidImage,
+        duration: 'Typically 4–6 hours',
+        note: 'Tell us your preferred braid size and length, and ask whether to bring extensions.'
+      }),
+      service('French curl braids', {
+        image: frenchCurlImage,
+        note: 'Tell us how long you want the braided section and how full the curls should be. Bring a reference if you have one.'
+      }),
+      service('Box braids', {
+        image: {
+          src: photoBoxBraids,
+          alt: 'Rear three-quarter view of medium box braids showing square parts, anchored roots and tapered tips'
+        }
+      }),
       service('Boho braids', { image: bohoImage }),
-      service('Ghana braids', { image: { src: photoGhanaBraids, alt: "Curved Ghana cornrows starting fine at the hairline and flowing into long tapered braids" } }),
-      service('Stitch braids', { image: { src: photoStitchBraids, alt: "Rear view of seven straight-back stitch braids with fine crosswise parting and sealed ends" } }),
-      service('Feed-in cornrows', { image: { src: photoFeedInCornrows, alt: "Five thick straight-back feed-in cornrows with fine starts and tapered ends" } }),
-      service('Fulani braids', { image: { src: photoFulaniBraids, alt: "Fulani braids with a centre cornrow, gold cuffs and wooden beads on the face-framing braids" } }),
-      service('Lemonade braids', { image: { src: photoLemonadeBraids, alt: "Side-swept Lemonade cornrows falling together over one shoulder" } }),
-      service('Braided ponytail', { image: { src: photoBraidedPonytail, alt: "High braided ponytail with the base wrapped in a braid and the full ends visible" } }),
+      service('Ghana braids', {
+        image: { src: photoGhanaBraids, alt: 'Curved Ghana cornrows starting fine at the hairline and flowing into long tapered braids' }
+      }),
+      service('Stitch braids', {
+        image: { src: photoStitchBraids, alt: 'Rear view of seven straight-back stitch braids with fine crosswise parting and sealed ends' }
+      }),
+      service('Feed-in cornrows', {
+        image: { src: photoFeedInCornrows, alt: 'Five thick straight-back feed-in cornrows with fine starts and tapered ends' }
+      }),
+      service('Fulani braids', {
+        image: {
+          src: photoFulaniBraids,
+          alt: 'Fulani braids with a centre cornrow, gold cuffs and wooden beads on the face-framing braids'
+        }
+      }),
+      service('Lemonade braids', {
+        image: { src: photoLemonadeBraids, alt: 'Side-swept Lemonade cornrows falling together over one shoulder' }
+      }),
+      service('Braided ponytail', {
+        image: { src: photoBraidedPonytail, alt: 'High braided ponytail with the base wrapped in a braid and the full ends visible' }
+      }),
       service('Braided updo', { image: updoImage, note: 'Share your reference and tell us where you would like the bun to sit.' })
     ]
   },
   {
-    name: 'Wigs & installations', slug: 'wigs', image: wigImage,
+    name: 'Wigs & installations',
+    slug: 'wigs',
+    image: wigImage,
     services: [
-      service('Lace-front wig installation', { image: wigImage, note: 'Tell us if you are bringing a unit and whether you would like it customised or styled.' }),
+      service('Lace-front wig installation', {
+        image: wigImage,
+        note: 'Tell us if you are bringing a unit and whether you would like it customised or styled.'
+      }),
       service('Closure wig installation', { image: closureImage }),
       service('Full-lace wig installation', { image: fullLaceImage }),
-      service('Glueless wig installation', { image: gluelessImage, note: 'Tell us which unit you are bringing and how you would like it parted and styled.' }),
+      service('Glueless wig installation', {
+        image: gluelessImage,
+        note: 'Tell us which unit you are bringing and how you would like it parted and styled.'
+      }),
       service('Wig customisation', { image: wigDetailImage }),
       service('Wig styling', { image: wigStylingImage }),
-      service('Wig removal', { image: { src: photoWigRemoval, alt: "A stylist gently lifts the lace at a client’s temple to reveal the flat cornrows beneath", caption: "In the chair · AI-generated imagery" } }),
-      service('Wig wash & revamp', { image: { src: photoWigWashAndRevamp, alt: "Deep-wave wig on a blank canvas styling block after a wash and revamp", caption: "Detail · AI-generated imagery" } })
+      service('Wig removal', {
+        image: {
+          src: photoWigRemoval,
+          alt: 'A stylist gently lifts the lace at a client’s temple to reveal the flat cornrows beneath',
+          caption: 'In the chair · AI-generated imagery'
+        }
+      }),
+      service('Wig wash & revamp', {
+        image: {
+          src: photoWigWashAndRevamp,
+          alt: 'Deep-wave wig on a blank canvas styling block after a wash and revamp',
+          caption: 'Detail · AI-generated imagery'
+        }
+      })
     ]
   },
   {
-    name: 'Natural hair & treatments', slug: 'natural-hair', image: naturalImage,
+    name: 'Natural hair & treatments',
+    slug: 'natural-hair',
+    image: naturalImage,
     services: [
       service('Twist-out', { image: naturalImage, note: 'Tell us how your hair is currently styled and the finish you would like.' }),
-      service('Wash & detangle', { image: { src: photoWashAndDetangle, alt: "A stylist supports a damp section of natural hair and combs out the ends at the basin", caption: "In the chair · AI-generated imagery" } }),
-      service('Deep conditioning', { image: { src: photoDeepConditioning, alt: "Gloved stylist hands smooth conditioner over a clipped section of natural coils", caption: "In the chair · AI-generated imagery" } }),
-      service('Steam treatment', { image: { src: photoSteamTreatment, alt: "A client sits beneath a salon hair steamer in a clear processing cap", caption: "In the chair · AI-generated imagery" } }),
-      service('Scalp cleansing', { image: { src: photoScalpCleansing, alt: "Applicator tip placing scalp treatment along a clean part between sections of natural hair", caption: "Detail · AI-generated imagery" } }),
-      service('Braid-out', { image: { src: photoBraidOut, alt: "Finished shoulder-length braid-out with soft crimped waves" } }),
-      service('Natural-hair updo', { image: { src: photoNaturalHairUpdo, alt: "A large rounded high puff with smoothly gathered edges" } })
+      service('Wash & detangle', {
+        image: {
+          src: photoWashAndDetangle,
+          alt: 'A stylist supports a damp section of natural hair and combs out the ends at the basin',
+          caption: 'In the chair · AI-generated imagery'
+        }
+      }),
+      service('Deep conditioning', {
+        image: {
+          src: photoDeepConditioning,
+          alt: 'Gloved stylist hands smooth conditioner over a clipped section of natural coils',
+          caption: 'In the chair · AI-generated imagery'
+        }
+      }),
+      service('Steam treatment', {
+        image: {
+          src: photoSteamTreatment,
+          alt: 'A client sits beneath a salon hair steamer in a clear processing cap',
+          caption: 'In the chair · AI-generated imagery'
+        }
+      }),
+      service('Scalp cleansing', {
+        image: {
+          src: photoScalpCleansing,
+          alt: 'Applicator tip placing scalp treatment along a clean part between sections of natural hair',
+          caption: 'Detail · AI-generated imagery'
+        }
+      }),
+      service('Braid-out', { image: { src: photoBraidOut, alt: 'Finished shoulder-length braid-out with soft crimped waves' } }),
+      service('Natural-hair updo', { image: { src: photoNaturalHairUpdo, alt: 'A large rounded high puff with smoothly gathered edges' } })
     ]
   },
   {
-    name: 'Twists & crochet', slug: 'twists-and-crochet', image: twistsImage,
+    name: 'Twists & crochet',
+    slug: 'twists-and-crochet',
+    image: twistsImage,
     services: [
-      service('Two-strand twists', { image: { src: photoTwoStrandTwists, alt: "Shoulder-length natural two-strand twists with even parts and softly textured ends" } }),
-      service('Senegalese twists', { image: { src: photoSenegaleseTwists, alt: "Long, sleek Senegalese rope twists with neat square parts and even tapered ends" } }),
+      service('Two-strand twists', {
+        image: { src: photoTwoStrandTwists, alt: 'Shoulder-length natural two-strand twists with even parts and softly textured ends' }
+      }),
+      service('Senegalese twists', {
+        image: { src: photoSenegaleseTwists, alt: 'Long, sleek Senegalese rope twists with neat square parts and even tapered ends' }
+      }),
       service('Passion twists', { image: passionImage }),
-      service('Marley twists', { image: { src: photoMarleyTwists, alt: "Shoulder-length chunky Marley twists with a coarse matte texture" } }),
-      service('Flat twists', { image: { src: photoFlatTwists, alt: "Flat twists following the scalp into soft curls at the nape" } }),
+      service('Marley twists', {
+        image: { src: photoMarleyTwists, alt: 'Shoulder-length chunky Marley twists with a coarse matte texture' }
+      }),
+      service('Flat twists', { image: { src: photoFlatTwists, alt: 'Flat twists following the scalp into soft curls at the nape' } }),
       service('Crochet braids', { image: crochetImage })
     ]
   },
   {
-    name: 'Locs', slug: 'locs', image: locsImage,
+    name: 'Locs',
+    slug: 'locs',
+    image: locsImage,
     services: [
-      service('Starter locs', { image: { src: photoStarterLocs, alt: "Short starter locs with even parts and naturally coiled ends" } }),
-      service('Loc retwist', { image: { src: photoLocRetwist, alt: "Rear detail of freshly retwisted loc roots with clips holding adjacent sections", caption: "Detail · AI-generated imagery" }, note: 'Tell us when your locs were last maintained and if you would like styling as well.' }),
-      service('Interlocking', { image: { src: photoInterlocking, alt: "A stylist holds a mature loc to show its interlocked root and square parting", caption: "Detail · AI-generated imagery" } }),
+      service('Starter locs', { image: { src: photoStarterLocs, alt: 'Short starter locs with even parts and naturally coiled ends' } }),
+      service('Loc retwist', {
+        image: {
+          src: photoLocRetwist,
+          alt: 'Rear detail of freshly retwisted loc roots with clips holding adjacent sections',
+          caption: 'Detail · AI-generated imagery'
+        },
+        note: 'Tell us when your locs were last maintained and if you would like styling as well.'
+      }),
+      service('Interlocking', {
+        image: {
+          src: photoInterlocking,
+          alt: 'A stylist holds a mature loc to show its interlocked root and square parting',
+          caption: 'Detail · AI-generated imagery'
+        }
+      }),
       service('Loc styling', { image: locsImage }),
-      service('Faux locs', { image: { src: photoFauxLocs, alt: "Long, smooth wrapped faux locs with sealed ends fully visible" } }),
-      service('Butterfly locs', { image: { src: photoButterflyLocs, alt: "Shoulder-length butterfly locs with a softly distressed looped texture" } })
+      service('Faux locs', { image: { src: photoFauxLocs, alt: 'Long, smooth wrapped faux locs with sealed ends fully visible' } }),
+      service('Butterfly locs', {
+        image: { src: photoButterflyLocs, alt: 'Shoulder-length butterfly locs with a softly distressed looped texture' }
+      })
     ]
   },
   {
-    name: 'Weaves & extensions', slug: 'weaves-and-extensions', image: weavesImage,
+    name: 'Weaves & extensions',
+    slug: 'weaves-and-extensions',
+    image: weavesImage,
     services: [
       service('Leave-out sew-in', { image: weavesImage }),
-      service('Closure sew-in', { image: { src: photoClosureSewIn, alt: "A body-wave closure sew-in with a smooth natural side part" } }),
+      service('Closure sew-in', { image: { src: photoClosureSewIn, alt: 'A body-wave closure sew-in with a smooth natural side part' } }),
       service('Frontal sew-in', { image: frontalImage }),
-      service('Quick weave', { image: { src: photoQuickWeave, alt: "Short glossy quick-weave bob with a soft side-swept fringe" } }),
-      service('Ponytail extensions', { image: { src: photoPonytailExtensions, alt: "Straight high ponytail extension in profile with a smooth wrapped base" } }),
-      service('Clip-in styling', { image: { src: photoClipInStyling, alt: "Full softly defined curls blended with clip-in extensions" } }),
-      service('Extension removal', { image: { src: photoExtensionRemoval, alt: "A stylist lifts the sew-in weft and snips the thread to reveal the cornrows underneath", caption: "In the chair · AI-generated imagery" } })
+      service('Quick weave', { image: { src: photoQuickWeave, alt: 'Short glossy quick-weave bob with a soft side-swept fringe' } }),
+      service('Ponytail extensions', {
+        image: { src: photoPonytailExtensions, alt: 'Straight high ponytail extension in profile with a smooth wrapped base' }
+      }),
+      service('Clip-in styling', { image: { src: photoClipInStyling, alt: 'Full softly defined curls blended with clip-in extensions' } }),
+      service('Extension removal', {
+        image: {
+          src: photoExtensionRemoval,
+          alt: 'A stylist lifts the sew-in weft and snips the thread to reveal the cornrows underneath',
+          caption: 'In the chair · AI-generated imagery'
+        }
+      })
     ]
   },
   {
-    name: 'Wash, sets & heat styling', slug: 'wash-and-styling', image: washImage,
+    name: 'Wash, sets & heat styling',
+    slug: 'wash-and-styling',
+    image: washImage,
     services: [
-      service('Wash & set', { image: washImage, duration: 'About 1 hour', note: 'Let us know how your hair is currently styled so we can advise you before your visit.' }),
-      service('Blow-dry', { image: { src: photoBlowDry, alt: "Natural hair stretched into a full shoulder-length blow-dry with soft matte texture" } }),
-      service('Blowout', { image: { src: photoBlowout, alt: "Shoulder-length blowout with a lifted crown and smooth underturned ends" } }),
+      service('Wash & set', {
+        image: washImage,
+        duration: 'About 1 hour',
+        note: 'Let us know how your hair is currently styled so we can advise you before your visit.'
+      }),
+      service('Blow-dry', {
+        image: { src: photoBlowDry, alt: 'Natural hair stretched into a full shoulder-length blow-dry with soft matte texture' }
+      }),
+      service('Blowout', { image: { src: photoBlowout, alt: 'Shoulder-length blowout with a lifted crown and smooth underturned ends' } }),
       service('Silk press', { image: silkImage }),
       service('Roller set', { image: rollersImage }),
       service('Rod set', { image: rodsImage }),
@@ -203,38 +325,104 @@ export const categories: Category[] = [
     ]
   },
   {
-    name: 'Cuts, colour & relaxers', slug: 'cuts-colour-and-relaxers', image: highlightsImage,
+    name: 'Cuts, colour & relaxers',
+    slug: 'cuts-colour-and-relaxers',
+    image: highlightsImage,
     services: [
-      service('Trim', { image: { src: photoTrim, alt: "Stylist shears trimming the ends of one stretched section of natural hair", caption: "In the chair · AI-generated imagery" } }),
-      service('Shape-up', { image: { src: photoShapeUp, alt: "Profile of a short tapered natural cut with a crisp line-up around the temple" } }),
-      service('Bob cut', { image: { src: photoBobCut, alt: "Chin-length blunt bob with silky straight ends and a centre part" } }),
-      service('Pixie cut', { image: { src: photoPixieCut, alt: "Short sculpted pixie with swept volume and closely tapered sides" } }),
-      service('Single-process colour', { image: { src: photoSingleProcessColour, alt: "Shoulder-length curls in one rich copper-auburn shade" } }),
+      service('Trim', {
+        image: {
+          src: photoTrim,
+          alt: 'Stylist shears trimming the ends of one stretched section of natural hair',
+          caption: 'In the chair · AI-generated imagery'
+        }
+      }),
+      service('Shape-up', {
+        image: { src: photoShapeUp, alt: 'Profile of a short tapered natural cut with a crisp line-up around the temple' }
+      }),
+      service('Bob cut', { image: { src: photoBobCut, alt: 'Chin-length blunt bob with silky straight ends and a centre part' } }),
+      service('Pixie cut', { image: { src: photoPixieCut, alt: 'Short sculpted pixie with swept volume and closely tapered sides' } }),
+      service('Single-process colour', {
+        image: { src: photoSingleProcessColour, alt: 'Shoulder-length curls in one rich copper-auburn shade' }
+      }),
       service('Highlights', { image: highlightsImage }),
-      service('Colour consultation', { image: { src: photoColourConsultation, alt: "A stylist and client compare colour swatches together in the salon mirror", caption: "In the chair · AI-generated imagery" } }),
-      service('Relaxer application', { image: { src: photoRelaxerApplication, alt: "A gloved stylist applies cream along one clean section of new growth with a tint brush", caption: "In the chair · AI-generated imagery" } }),
-      service('Relaxer touch-up', { image: { src: photoRelaxerTouchUp, alt: "Shoulder-length relaxed hair with soft movement and smooth ends" } })
+      service('Colour consultation', {
+        image: {
+          src: photoColourConsultation,
+          alt: 'A stylist and client compare colour swatches together in the salon mirror',
+          caption: 'In the chair · AI-generated imagery'
+        }
+      }),
+      service('Relaxer application', {
+        image: {
+          src: photoRelaxerApplication,
+          alt: 'A gloved stylist applies cream along one clean section of new growth with a tint brush',
+          caption: 'In the chair · AI-generated imagery'
+        }
+      }),
+      service('Relaxer touch-up', {
+        image: { src: photoRelaxerTouchUp, alt: 'Shoulder-length relaxed hair with soft movement and smooth ends' }
+      })
     ]
   },
   {
-    name: 'Children’s styling', slug: 'children', image: beadsImage,
+    name: 'Children’s styling',
+    slug: 'children',
+    image: beadsImage,
     services: [
-      service('School cornrows', { image: { src: photoSchoolCornrows, alt: "Straight-back school cornrows with clear bobbles on a canvas styling mannequin", caption: "Detail · AI-generated imagery" } }),
-      service('Children’s twists', { image: { src: photoChildrenSTwists, alt: "Short twists with colourful bobbles on a canvas styling mannequin", caption: "Detail · AI-generated imagery" } }),
-      service('Children’s braids', { image: { src: photoChildrenSBraids, alt: "Short knotless braids with pastel beads on a canvas styling mannequin", caption: "Detail · AI-generated imagery" } }),
+      service('School cornrows', {
+        image: {
+          src: photoSchoolCornrows,
+          alt: 'Straight-back school cornrows with clear bobbles on a canvas styling mannequin',
+          caption: 'Detail · AI-generated imagery'
+        }
+      }),
+      service('Children’s twists', {
+        image: {
+          src: photoChildrenSTwists,
+          alt: 'Short twists with colourful bobbles on a canvas styling mannequin',
+          caption: 'Detail · AI-generated imagery'
+        }
+      }),
+      service('Children’s braids', {
+        image: {
+          src: photoChildrenSBraids,
+          alt: 'Short knotless braids with pastel beads on a canvas styling mannequin',
+          caption: 'Detail · AI-generated imagery'
+        }
+      }),
       service('Braids with beads', { image: beadsImage }),
-      service('Children’s wash & detangle', { image: { src: photoChildrenSWashAndDetangle, alt: "Stylist hands detangling damp coils over a salon basin with a wide-tooth comb", caption: "Detail · AI-generated imagery" } })
+      service('Children’s wash & detangle', {
+        image: {
+          src: photoChildrenSWashAndDetangle,
+          alt: 'Stylist hands detangling damp coils over a salon basin with a wide-tooth comb',
+          caption: 'Detail · AI-generated imagery'
+        }
+      })
     ]
   },
   {
-    name: 'Bridal & occasion styling', slug: 'bridal-and-occasion', image: bridalImage,
+    name: 'Bridal & occasion styling',
+    slug: 'bridal-and-occasion',
+    image: bridalImage,
     services: [
-      service('Bridal trial', { image: { src: photoBridalTrial, alt: "A stylist pins a trial veil over a bridal updo in the brass mirror", caption: "In the chair · AI-generated imagery" } }),
-      service('Bridal updo', { image: { src: photoBridalUpdo, alt: "Low twisted bridal chignon with soft tendrils and a pearl comb" } }),
+      service('Bridal trial', {
+        image: {
+          src: photoBridalTrial,
+          alt: 'A stylist pins a trial veil over a bridal updo in the brass mirror',
+          caption: 'In the chair · AI-generated imagery'
+        }
+      }),
+      service('Bridal updo', { image: { src: photoBridalUpdo, alt: 'Low twisted bridal chignon with soft tendrils and a pearl comb' } }),
       service('Sleek bun', { image: bridalImage }),
-      service('Sculpted ponytail', { image: { src: photoSculptedPonytail, alt: "Profile of a high sculpted ponytail with glossy S-waves and a wrapped base" } }),
-      service('Bridesmaid styling', { image: { src: photoBridesmaidStyling, alt: "Half-up shoulder-length curls with a small floral pin" } }),
-      service('Event wig styling', { image: { src: photoEventWigStyling, alt: "Event wig styled into close-set vintage finger waves with a deep side part" } })
+      service('Sculpted ponytail', {
+        image: { src: photoSculptedPonytail, alt: 'Profile of a high sculpted ponytail with glossy S-waves and a wrapped base' }
+      }),
+      service('Bridesmaid styling', {
+        image: { src: photoBridesmaidStyling, alt: 'Half-up shoulder-length curls with a small floral pin' }
+      }),
+      service('Event wig styling', {
+        image: { src: photoEventWigStyling, alt: 'Event wig styled into close-set vintage finger waves with a deep side part' }
+      })
     ]
   }
 ];

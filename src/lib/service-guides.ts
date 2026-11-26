@@ -44,7 +44,8 @@ export const guides: Record<string, Guide> = {
     bring: 'Mention your usual routine and any product preferences you’d like the stylist to consider.'
   },
   'cuts-colour-and-relaxers': {
-    intro: 'Make room to talk through the change you want. A photo and a short account of past treatments give the stylist important context.',
+    intro:
+      'Make room to talk through the change you want. A photo and a short account of past treatments give the stylist important context.',
     decide: 'Show the length, shape or colour you want, and point out the parts you’d like to keep.',
     prepare: 'Tell us about recent colour, relaxers or other chemical treatments when you enquire.',
     bring: 'Share current photos and a reference. The stylist can discuss which option is suitable during a consultation.'

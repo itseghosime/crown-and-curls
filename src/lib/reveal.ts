@@ -9,11 +9,14 @@ export const reveal: Attachment<HTMLElement> = node => {
   if (node.getBoundingClientRect().top < window.innerHeight) return;
 
   node.classList.add('reveal-pending');
-  const observer = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    node.classList.replace('reveal-pending', 'reveal-entered');
-    observer.disconnect();
-  }, { threshold: 0.12 });
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      node.classList.replace('reveal-pending', 'reveal-entered');
+      observer.disconnect();
+    },
+    { threshold: 0.12 }
+  );
   observer.observe(node);
   return () => observer.disconnect();
 };

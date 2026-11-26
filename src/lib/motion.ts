@@ -55,10 +55,13 @@ export function whileVisible(node: Element, frame: (time: number) => boolean | v
   const wake = () => {
     if (visible && !raf) raf = requestAnimationFrame(loop);
   };
-  const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    wake();
-  }, { rootMargin: '25% 0px' });
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      visible = entry.isIntersecting;
+      wake();
+    },
+    { rootMargin: '25% 0px' }
+  );
   observer.observe(node);
   window.addEventListener('scroll', wake, { passive: true });
   window.addEventListener('resize', wake, { passive: true });
