@@ -2,17 +2,49 @@
   "contract": "Crown & Curls is a long-form salon editorial. The visitor can pick a mood, inspect an updo with native scroll or buttons, open the original photographs and carry a specific service into appointments.",
   "targetViewports": ["1440x900", "390x844"],
   "renderedEvidence": [
-    {"viewport": "1440x900", "artifact": "crown-editorial-desktop.png", "observation": "The raspberry campaign leads into distinct rose, cream, mulberry, blush and lilac chapters. The original brown portraits appear together as a four-image spread."},
-    {"viewport": "390x844", "artifact": "crown-editorial-mobile.png", "observation": "The hero gives the title and portrait their own space, the complete updo is visible, and the layout passes a portrait-width overflow check."}
+    {
+      "viewport": "1440x900",
+      "artifact": "crown-editorial-desktop.png",
+      "observation": "The raspberry campaign leads into distinct rose, cream, mulberry, blush and lilac chapters. The original brown portraits appear together as a four-image spread."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "crown-editorial-mobile.png",
+      "observation": "The hero gives the title and portrait their own space, the complete updo is visible, and the layout passes a portrait-width overflow check."
+    }
   ],
-  "accessibility": {"status": "pass", "evidence": "Chrome exercised keyboard mood selection, angle buttons, arrow-key gallery navigation, Escape and focus return. Reduced motion keeps the controls active with a static stage."},
-  "responsive": {"status": "pass", "evidence": "Reviewed browser renders at 1440px and 390px and checked no horizontal overflow at both widths and at 320px."},
+  "accessibility": {
+    "status": "pass",
+    "evidence": "Chrome exercised keyboard mood selection, angle buttons, arrow-key gallery navigation, Escape and focus return. Reduced motion keeps the controls active with a static stage."
+  },
+  "responsive": {
+    "status": "pass",
+    "evidence": "Reviewed browser renders at 1440px and 390px and checked no horizontal overflow at both widths and at 320px."
+  },
   "contentStates": {
-    "loading": {"status": "not-applicable", "reason": "SvelteKit prerenders the public pages. The editorial interactions use local content and the photo slots reserve space while images load."},
-    "empty": {"status": "pass", "evidence": "The appointment page keeps the chosen service and displays its availability message when an enquiry URL is absent."},
-    "error": {"status": "not-applicable", "reason": "The public preview has no booking submission API. Service routes use SvelteKit's standard 404 response for unknown identifiers."},
-    "partial": {"status": "pass", "evidence": "Service pages without photography show category-specific consultation guidance, related looks and the context-carrying request link."},
-    "success": {"status": "pass", "evidence": "Desktop and mobile tests confirmed an intermediate scroll opacity between braid angles, all four mood selections, the gallery image sequence and an exact service handoff into Appointments."},
-    "permission": {"status": "not-applicable", "reason": "The public site is a guest experience. The private staff dashboard remains in scope of the documented plan."}
+    "loading": {
+      "status": "not-applicable",
+      "reason": "SvelteKit prerenders the public pages. The editorial interactions use local content and the photo slots reserve space while images load."
+    },
+    "empty": {
+      "status": "pass",
+      "evidence": "The appointment page keeps the chosen service and displays its availability message when an enquiry URL is absent."
+    },
+    "error": {
+      "status": "not-applicable",
+      "reason": "The public preview has no booking submission API. Service routes use SvelteKit's standard 404 response for unknown identifiers."
+    },
+    "partial": {
+      "status": "pass",
+      "evidence": "Service pages without photography show category-specific consultation guidance, related looks and the context-carrying request link."
+    },
+    "success": {
+      "status": "pass",
+      "evidence": "Desktop and mobile tests confirmed an intermediate scroll opacity between braid angles, all four mood selections, the gallery image sequence and an exact service handoff into Appointments."
+    },
+    "permission": {
+      "status": "not-applicable",
+      "reason": "The public site is a guest experience. The private staff dashboard remains in scope of the documented plan."
+    }
   }
 }
