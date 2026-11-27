@@ -8,7 +8,8 @@ export const handle: Handle = async ({ event, resolve }) => {
     // Redirect responses can have immutable headers.
     const staffResponse = new Response(response.body, response);
     staffResponse.headers.set('Cache-Control', 'private, no-store');
-    staffResponse.headers.set('Referrer-Policy', 'no-referrer');
+    // Native same-origin login forms need an Origin header. The callback carries an OAuth code.
+    staffResponse.headers.set('Referrer-Policy', event.url.pathname === '/staff/callback' ? 'no-referrer' : 'same-origin');
     staffResponse.headers.set('X-Frame-Options', 'DENY');
     staffResponse.headers.set('X-Robots-Tag', 'noindex, nofollow');
     return staffResponse;
