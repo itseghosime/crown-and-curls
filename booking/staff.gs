@@ -5,7 +5,7 @@ const STAFF_MESSAGE_HEADERS = ['Key', 'Booking reference', 'Recipient', 'Subject
 const STAFF_OWNERS = ['STAFF_SPREADSHEET_ID', 'STAFF_RESPONSE_TAB_ID'];
 
 function prepareStaffPortal() {
-  diaryAction_(() => {
+  const message = withDiaryLock_(() => {
     const sheet = SpreadsheetApp.getActiveSpreadsheet();
     const id = PropertiesService.getDocumentProperties().getProperty('CROWN_AND_CURLS_RESPONSE_TAB');
     const tab = sheet.getSheets().find(candidate => String(candidate.getSheetId()) === id);
@@ -17,6 +17,7 @@ function prepareStaffPortal() {
     });
     return 'The Sheet is ready for the staff portal.';
   });
+  console.log(message);
 }
 
 function doPost(event) {
