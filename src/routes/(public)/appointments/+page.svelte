@@ -14,6 +14,7 @@
   );
   const formUrl = import.meta.env.VITE_ENQUIRY_FORM_URL?.trim();
   const serviceParam = import.meta.env.VITE_ENQUIRY_SERVICE_PARAM?.trim();
+  const modeParam = import.meta.env.VITE_ENQUIRY_MODE_PARAM?.trim();
   // A look chosen on a style page arrives as ?service=category/slug. The visitor can still change it
   // (a writable $derived). Query strings only exist in the browser on this prerendered page.
   let selected = $derived.by(() => {
@@ -30,7 +31,11 @@
     try {
       const url = new URL(formUrl);
       if (!['http:', 'https:'].includes(url.protocol)) return;
-      if (mode === 'request' && chosen && serviceParam) url.searchParams.set(serviceParam, chosen.name);
+      if (modeParam) url.searchParams.set(modeParam, mode === 'request' ? 'Request an appointment' : 'Change or cancel');
+      if (serviceParam) {
+        if (mode === 'request' && chosen) url.searchParams.set(serviceParam, chosen.name);
+        else url.searchParams.delete(serviceParam);
+      }
       return url.href;
     } catch {
       return;
@@ -44,7 +49,7 @@
     },
     {
       title: 'The salon reads it',
-      text: 'Your enquiry is logged and acknowledged, and anything that needs a closer look is flagged for a person.'
+      text: 'Your request goes to the salon for review. Longer Saturday styles and complaints get a personal follow-up.'
     },
     { title: 'A stylist confirms', text: 'A stylist checks the diary and contacts you to agree a time. Nothing is booked until then.' }
   ];
@@ -133,7 +138,7 @@
         {#if formLink}
           <a class="button button-solid book-send" href={formLink} rel="external">Open enquiry form <span aria-hidden="true">↗</span></a>
         {:else}
-          <p class="book-closed">The shared enquiry form is not connected yet. Please check back soon.</p>
+          <p class="book-closed">The salon’s appointment request form is currently unavailable.</p>
         {/if}
       </div>
     </div>
