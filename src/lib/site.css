@@ -1736,6 +1736,67 @@ html.menu-open {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .salon-chat-launcher::after {
+    position: absolute;
+    inset: -1px;
+    border: 1px solid #cb8094;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    content: '';
+  }
+  html:not(:has(.leader)) .salon-chat-launcher:enabled {
+    animation: salon-chat-bounce 1s 0.45s;
+  }
+  html:not(:has(.leader)) .salon-chat-launcher:enabled::after {
+    animation: salon-chat-halo 0.9s 0.55s ease-out;
+  }
+  .salon-chat-launcher svg {
+    transition: transform 280ms cubic-bezier(0.22, 1.4, 0.38, 1);
+  }
+  .salon-chat-launcher:focus-visible svg {
+    transform: translateY(-2px) rotate(-10deg) scale(1.08);
+  }
+  .salon-chat-launcher:active svg {
+    transform: scale(0.88);
+  }
+  @media (hover: hover) {
+    .salon-chat-launcher:hover:not(:active) svg {
+      transform: translateY(-2px) rotate(-10deg) scale(1.08);
+    }
+  }
+}
+
+@keyframes salon-chat-bounce {
+  0%,
+  52%,
+  85%,
+  100% {
+    transform: translateY(0);
+    animation-timing-function: ease-out;
+  }
+  24% {
+    transform: translateY(-0.72rem);
+    animation-timing-function: ease-in;
+  }
+  68% {
+    transform: translateY(-0.24rem);
+    animation-timing-function: ease-in;
+  }
+}
+
+@keyframes salon-chat-halo {
+  from {
+    opacity: 0.62;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.34);
+  }
+}
+
 .salon-chat-connecting {
   position: fixed;
   z-index: 43;
