@@ -1,6 +1,7 @@
 type WebchatEvent = 'webchat:initialized' | 'webchat:opened' | 'webchat:closed';
 export type BotpressWebchat = {
   open: () => void;
+  config?: (options: { configuration: { color: string; themeMode: 'light' } }) => void;
   on: (event: WebchatEvent, callback: () => void) => () => void;
 };
 
@@ -47,6 +48,7 @@ export async function loadBotpress() {
 
   try {
     await Promise.all([initialized, loadScript(settings, signal)]);
+    webchat.config?.({ configuration: { color: '#8a4656', themeMode: 'light' } });
     return webchat;
   } finally {
     unsubscribe?.();

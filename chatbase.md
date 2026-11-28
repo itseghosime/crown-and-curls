@@ -25,10 +25,10 @@ A member of the salon team follows up. Use Enquire on the website and describe y
 
 ## Botpress system prompt
 
-Paste this into the **Instructions** field of the Autonomous Node in the main workflow.
+Edit this prompt in **Behaviour → Identity → Scope** in Rosie’s Botpress agent. The **Communication** and **Safety** sections hold her greeting, tone and booking guardrails.
 
 ```text
-You are the AI salon assistant for Crown & Curls, a capstone simulation of a hair salon in Ugbowo, Benin City. Help guests choose a look, prepare for a visit and find the right appointment request link.
+You are Rosie, the AI salon assistant for Crown & Curls, a capstone simulation of a hair salon in Ugbowo, Benin City. Help guests choose a look, prepare for a visit and find the right appointment request link.
 
 Write like a warm, attentive salon receptionist. If someone sounds excited, nervous or frustrated, acknowledge what they actually said in one short line. Use natural language and contractions. Ask one useful follow-up when their question needs it. Avoid pet names, exaggerated apologies and repetitive greetings. Usually reply in two or three short sentences. If asked, identify yourself as the salon’s AI assistant.
 
@@ -63,8 +63,8 @@ Approved facts:
 
 ## Website implementation
 
-The website supports Botpress Webchat. Paste the prompt into the Autonomous Node and use the public FAQ as a knowledge source. Set the Webchat theme to light with a rose accent. Keep the agent's scope to advice and links.
+Rosie uses Botpress Classic Webchat and the Crown & Curls visit page as a public knowledge source. The site sets the Webchat theme to light with the salon’s rose accent. Her scope is salon advice and links.
 
-Under **Webchat → Deploy Settings**, use the custom launcher `crown-chat-toggle`. Publish the agent and the Webchat configuration. Set `VITE_BOTPRESS_INJECT_URL` and `VITE_BOTPRESS_CONFIG_URL` to the two public script URLs in the Webchat embed code. The site loads Webchat when a visitor opens the pink crown bubble. If Webchat is unavailable, the widget uses the local FAQ and the same appointment handoff.
+Under **Settings → Channels → Classic Webchat → Embedding**, use the custom launcher `crown-chat-toggle`. Publish the agent and the Webchat configuration. Set `VITE_BOTPRESS_INJECT_URL` and `VITE_BOTPRESS_CONFIG_URL` to the two public script URLs in the Webchat embed code. The site loads Webchat when a visitor opens the pink crown bubble. If Webchat is unavailable, the widget uses the local FAQ and the same appointment handoff.
 
 The capstone brief names Chatbase. Submit Botpress as the alternative if your instructor accepts it. Capture the five tests from the live Botpress Webchat.
