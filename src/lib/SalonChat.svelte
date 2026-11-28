@@ -2,6 +2,7 @@
   import { afterNavigate } from '$app/navigation';
   import { asset, resolve } from '$app/paths';
   import { onMount, tick } from 'svelte';
+  import { hasBotpress, loadBotpress, type BotpressWebchat } from '$lib/botpress-webchat';
   import { answerSalonQuestion, chatQuestionLimit, chatSuggestions, type ChatAnswer } from '$lib/salon-chat';
 
   const links = {
@@ -19,13 +20,32 @@
   let draft = $state('');
   let open = $state(false);
   let ready = $state(false);
+  let connecting = $state(false);
   let turns = $state<Turn[]>([]);
   let nextId = 0;
+  let hosted: BotpressWebchat | undefined;
+  let offline = false;
   onMount(() => {
     ready = true;
   });
 
-  function show() {
+  async function show() {
+    if (hosted || connecting) return;
+    if (hasBotpress && !offline) {
+      connecting = true;
+      try {
+        const webchat = await loadBotpress();
+        webchat.on('webchat:opened', () => (open = true));
+        webchat.on('webchat:closed', dismiss);
+        webchat.open();
+        hosted = webchat;
+        return;
+      } catch {
+        offline = true;
+      } finally {
+        connecting = false;
+      }
+    }
     dialog.showModal();
     open = true;
   }
@@ -51,18 +71,23 @@
 </script>
 
 <button
+  id="crown-chat-toggle"
   class="salon-chat-launcher"
   type="button"
   bind:this={launcher}
   disabled={!ready}
+  aria-label="Ask the salon"
   aria-haspopup="dialog"
-  aria-controls="salon-chat"
+  aria-controls={hasBotpress ? undefined : 'salon-chat'}
   aria-expanded={open}
+  aria-busy={connecting}
   onclick={show}
 >
-  <img src={asset('/favicon.svg')} alt="" width="27" height="27" />
-  <span>Ask the salon</span>
+  <svg viewBox="0 0 24 24" aria-hidden="true" width="31" height="31">
+    <path d="M3 17.5 4.6 8l4.4 4 3-6.5 3 6.5 4.4-4L21 17.5Z" /><path d="M4 20h16" />
+  </svg>
 </button>
+{#if connecting}<p class="salon-chat-connecting" role="status">Opening salon chat…</p>{/if}
 
 <dialog id="salon-chat" class="salon-chat" aria-labelledby="salon-chat-title" bind:this={dialog} onclose={dismiss} data-lenis-prevent>
   <div class="salon-chat-inner">
@@ -76,7 +101,7 @@
     </header>
     <div class="salon-chat-log" role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions" bind:this={conversation}>
       <div class="salon-chat-message">
-        <p>Hi! Ask me about hairstyles, preparing for your visit or requesting an appointment.</p>
+        <p>Hey, welcome to Crown &amp; Curls. What look are you thinking about? I can help you plan it or find the right booking link.</p>
       </div>
       {#if turns.length === 0}
         <div class="salon-chat-suggestions" role="group" aria-label="Suggested questions">

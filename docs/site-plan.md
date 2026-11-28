@@ -30,7 +30,7 @@ All public pages use the shared SvelteKit layout and style guide. The staff work
 ## Build and review sequence
 
 1. Carry the booking settings into the deployed site and verify its guest links. Activate Google sign-in and the signed booking bridge for approved staff, then test a request through the deployed `/staff` route. The public Form and existing Sheet menu have passed live booking and conflict tests.
-2. The public salon chat matches questions to approved FAQ answers in the browser. Test five prompts, including a request to confirm a slot, and capture the replies. Appointment links hand off to the existing request flow. [Chatbot FAQ and instructions](../chatbase.md)
+2. The public salon chat supports a Botpress agent with an editable prompt and approved FAQ. The pink crown opens the chat. Keep the local FAQ available if the hosted chat is unavailable. Test five prompts, including a request to confirm a slot, and capture the replies. [Chatbot FAQ and instructions](../chatbase.md)
 3. Publish and verify the live workflow on a phone. Package the imagery from the [image submission](image-submission.md).
 4. Write the one-page client brief at the end and collect the client actor’s approval. Describe measured test results as tests and card figures as simulation context.
 
