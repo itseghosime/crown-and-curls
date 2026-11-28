@@ -15,7 +15,7 @@ Card 02 describes roughly 45 weekly bookings, around eight no-shows and overlapp
 | Category | `/styles/[category]` | A split hero with the category portrait, individual service photography in arch cards, a three-step "Make it yours" preparation band and a link to the next category. |
 | Service detail | `/styles/[category]/[service]` | The finished look in an arch (or a typographic arch asking for a reference), the salon's note, time and who confirms, a service-specific booking link, the preparation band and four related looks with photographed looks first. |
 | Appointments | `/appointments` | "Request your chair": a sticky arch portrait beside three numbered steps (request or change, choose a look with a live preview card, open the salon’s appointment request form), then "What happens next" and what to include. A service chosen on a style page arrives preselected. Requests await staff confirmation. |
-| Visit & help | `/visit` | A full-bleed salon photo, the confirmed facts (Ugbowo, Benin City; hours to be confirmed with the salon; stylist-confirmed bookings), typical timings in arches and five common questions. The chatbot can use the same approved information. |
+| Visit & help | `/visit` | A full-bleed salon photo, the confirmed facts (Ugbowo, Benin City; hours to be confirmed with the salon; stylist-confirmed bookings), typical timings in arches and five common questions. The public salon chat uses the same approved information. |
 | Gallery | `/gallery` | A masonry wall of every catalogue photograph, the braided-updo angles and the five film frames, filtered into six shelves, with a full-screen viewer (arrow keys, swipe, Escape) that links to each look and its booking. |
 | Staff diary | `/staff` | Private Google sign-in for approved staff. Open the request inbox, change queue, items needing review, confirmed bookings or history. Search by client, service, stylist or reference. Browse confirmed appointments by Lagos date and stylist. Open a booking to review notes, assign a stylist, confirm a free slot, reschedule, decline, cancel, link back to an original appointment or mark a change resolved. Refresh an appointment from Calendar or open a prefilled client email. Automated time proposals are available when booking emails are enabled. |
 
@@ -30,7 +30,7 @@ All public pages use the shared SvelteKit layout and style guide. The staff work
 ## Build and review sequence
 
 1. Carry the booking settings into the deployed site and verify its guest links. Activate Google sign-in and the signed booking bridge for approved staff, then test a request through the deployed `/staff` route. The public Form and existing Sheet menu have passed live booking and conflict tests.
-2. Choose and embed the FAQ chatbot. Test the five prompts, including a request to confirm a slot. Keep the chatbot free of booking and calendar permissions. [Chatbot FAQ and instructions](../chatbase.md)
+2. The public salon chat matches questions to approved FAQ answers in the browser. Test five prompts, including a request to confirm a slot, and capture the replies. Appointment links hand off to the existing request flow. [Chatbot FAQ and instructions](../chatbase.md)
 3. Publish and verify the live workflow on a phone. Package the imagery from the [image submission](image-submission.md).
 4. Write the one-page client brief at the end and collect the client actor’s approval. Describe measured test results as tests and card figures as simulation context.
 

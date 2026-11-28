@@ -1692,3 +1692,192 @@ html.menu-open {
     gap: 0.5rem;
   }
 }
+
+/* The public salon chat uses the same type and palette as the appointment flow. */
+.salon-chat-launcher,
+.salon-chat-form button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  border: 1px solid var(--accent);
+  border-radius: 2rem;
+  background: var(--accent);
+  color: #fff;
+  font: 650 0.88rem/1.2 var(--body);
+  cursor: pointer;
+}
+.salon-chat-launcher {
+  position: fixed;
+  z-index: 43;
+  inset-inline-end: max(1rem, env(safe-area-inset-right));
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+  padding: 0.45rem 1rem 0.45rem 0.55rem;
+  box-shadow: 0 0.45rem 1.65rem #2b1e2133;
+}
+.menu-open .salon-chat-launcher {
+  visibility: hidden;
+}
+.salon-chat-launcher img {
+  border-radius: 0.5rem;
+}
+.salon-chat-launcher:hover,
+.salon-chat-form button:hover:not(:disabled) {
+  background: #723a48;
+}
+.salon-chat {
+  position: fixed;
+  inset: auto max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) auto;
+  width: min(26rem, calc(100vw - 2rem));
+  max-width: none;
+  height: min(38rem, calc(100dvh - 2rem));
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1.4rem;
+  background: var(--canvas);
+  color: var(--ink);
+  box-shadow: 0 1rem 4rem #2b1e2140;
+}
+.salon-chat::backdrop {
+  background: #2b1e212e;
+}
+html:has(.salon-chat[open]) {
+  overflow: hidden;
+}
+.salon-chat-inner {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+}
+.salon-chat-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  background: linear-gradient(120deg, var(--blush), var(--surface));
+  border-bottom: 1px solid var(--line);
+}
+.salon-chat-head p {
+  color: var(--accent);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.salon-chat-head h2 {
+  margin-top: 0.12rem;
+  font: 400 clamp(1.65rem, 6vw, 2.2rem)/1 var(--display);
+}
+.salon-chat-head em {
+  color: var(--accent);
+}
+.salon-chat-close {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #b49792;
+  border-radius: 50%;
+  background: var(--canvas);
+  color: var(--accent);
+  font: 400 1.6rem/1 var(--body);
+  cursor: pointer;
+}
+.salon-chat-close:hover,
+.salon-chat-suggestions button:hover {
+  background: var(--blush);
+}
+.salon-chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.salon-chat-message {
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 91%;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem 0.9rem 0.9rem 0.18rem;
+  background: var(--surface);
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+.salon-chat-guest {
+  align-self: flex-end;
+  border-color: transparent;
+  border-radius: 0.9rem 0.9rem 0.18rem 0.9rem;
+  background: var(--accent);
+  color: #fff;
+}
+.salon-chat-message a {
+  display: inline-block;
+  margin-top: 0.35rem;
+  color: var(--accent);
+  font-weight: 650;
+}
+.salon-chat-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.salon-chat-suggestions button {
+  min-height: 2.75rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--accent-soft);
+  border-radius: 1.2rem;
+  background: var(--canvas);
+  color: var(--accent);
+  text-align: start;
+  font: 650 0.82rem/1.25 var(--body);
+  cursor: pointer;
+}
+.salon-chat-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.55rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--line);
+  background: var(--canvas);
+}
+.salon-chat-form input {
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #9b7c78;
+  border-radius: 2rem;
+  background: #fffcfa;
+  color: var(--ink);
+  font-size: 1rem;
+}
+.salon-chat-form input::placeholder {
+  color: var(--muted);
+}
+.salon-chat-form button {
+  padding-inline: 0.85rem;
+}
+.salon-chat-form button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+@media (max-width: 480px) {
+  .salon-chat-launcher {
+    inset-inline-end: max(0.7rem, env(safe-area-inset-right));
+    inset-block-end: max(0.7rem, env(safe-area-inset-bottom));
+  }
+  .salon-chat {
+    inset: auto max(0.5rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom)) auto;
+    width: calc(100vw - 1rem);
+    height: min(36rem, calc(100dvh - 1rem));
+  }
+}

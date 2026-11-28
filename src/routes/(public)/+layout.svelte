@@ -8,6 +8,7 @@
   import Preloader from '$lib/Preloader.svelte';
   import Cursor from '$lib/Cursor.svelte';
   import Footer from '$lib/Footer.svelte';
+  import SalonChat from '$lib/SalonChat.svelte';
   import { magnetic, prefersReducedMotion, setSmoothScroll, smoothScroll } from '$lib/motion';
 
   let { children } = $props();
@@ -139,3 +140,4 @@
 <main id="main" class:main-flush={home}>{@render children()}</main>
 
 <Footer />
+<SalonChat />

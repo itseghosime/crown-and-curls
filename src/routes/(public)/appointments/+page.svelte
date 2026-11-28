@@ -22,7 +22,7 @@
     const fromStyle = page.url.searchParams.get('service') ?? '';
     return services.some(item => item.value === fromStyle) ? fromStyle : '';
   });
-  let mode = $state('request');
+  let mode = $derived(browser && page.url.searchParams.get('mode') === 'change' ? 'change' : 'request');
 
   let chosen = $derived(services.find(item => item.value === selected));
 
