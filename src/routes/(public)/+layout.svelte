@@ -39,7 +39,13 @@
     let lenis: Lenis | undefined;
     let raf = 0;
     if (!prefersReducedMotion()) {
-      lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.95, anchors: { offset: -72 } });
+      lenis = new Lenis({
+        lerp: 0.085,
+        wheelMultiplier: 0.95,
+        anchors: { offset: -72 },
+        // Botpress renders its own scrollable chat outside the local dialog.
+        prevent: element => element.classList.contains('bpContainer')
+      });
       setSmoothScroll(lenis);
       raf = requestAnimationFrame(function frame(time) {
         lenis!.raf(time);

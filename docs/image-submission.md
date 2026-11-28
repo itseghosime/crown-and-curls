@@ -201,6 +201,6 @@ The following index includes the submitted images, supporting website images and
 
 - [hero-poster.webp](../images/video/hero-poster.webp)
 
-### Social sharing crop
+### Social sharing card
 
-- [og-image.jpg](../static/og-image.jpg) is a crop prepared for the site’s sharing preview.
+- [og-crown-and-curls.jpg](../static/og-crown-and-curls.jpg) combines an AI-generated braided-updo portrait with the Crown & Curls wordmark and crown monogram. The portrait prompt is in [the image record](../image-prompts.md#social-sharing-portrait).

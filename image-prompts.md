@@ -4,6 +4,16 @@ For new or replacement images, follow [the image checklist](docs/image-checklist
 
 These original photographs were generated with the built-in ImageGen tool. The WebP exports retain the complete source framing. The site identifies the collection as AI-generated style imagery.
 
+## Social sharing portrait
+
+[View the social card](static/og-crown-and-curls.jpg)
+
+The built-in ImageGen tool generated the portrait on 28 November 2026. The 1200 × 630 JPEG pairs it with the site’s existing crown artwork, Instrument Serif wordmark and Inter Tight location label.
+
+```text
+Photorealistic editorial beauty campaign portrait for Crown & Curls, a contemporary Nigerian hair salon. A single elegant adult Black Nigerian woman, medium-deep warm brown skin, looking over her near shoulder with a subtle joyful closed-mouth smile, wearing a simple tailored dusty-rose linen top and a tiny gold earring. Her finished style is a sculptural, coiled cornrow updo: very precisely sectioned cornrows tracing the scalp into an elevated braided bun, with all braid ends woven into the bun. Show the entire hairstyle and hairline from crown to nape, leave generous breathing room above the bun and below the shoulder. Quiet muted deep rose limewash studio with tactile plaster texture, diffuse warm window light grazing hair and cheek, soft shadows, fine real skin texture, clean negative space around the model. Mostly frontal portrait turned slightly to the left. Premium print editorial photography with a modern, spotless beauty campaign feel. Frame from mid chest up at wide enough distance to preserve full finished hairstyle when this photograph is cropped to a vertical arch. Portrait 4:5 or the closest available ratio. No text, typography, logos, watermarks, decorative graphics, props or other people.
+```
+
 ## Campaign portrait
 
 [View the image](images/editorial-campaign.webp)

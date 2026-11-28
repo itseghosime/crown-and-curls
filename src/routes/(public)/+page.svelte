@@ -27,7 +27,7 @@
     '@type': 'HairSalon',
     name: 'Crown & Curls',
     description,
-    image: '/og-image.jpg',
+    image: 'https://crown-and-curls.vercel.app/og-crown-and-curls.jpg',
     address: { '@type': 'PostalAddress', addressLocality: 'Ugbowo, Benin City', addressRegion: 'Edo', addressCountry: 'NG' },
     areaServed: 'Benin City'
   });
