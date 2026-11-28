@@ -9,7 +9,7 @@ import svelteConfig from './svelte.config.js';
 // Follows the `sv add eslint` template: recommended JS, TypeScript and Svelte rules, with
 // formatting left to Prettier.
 export default defineConfig(
-  { ignores: ['build/', '.svelte-kit/', 'node_modules/', 'playwright-report/', 'test-results/'] },
+  { ignores: ['build/', '.svelte-kit/', '.vercel/', 'node_modules/', 'playwright-report/', 'test-results/'] },
   js.configs.recommended,
   ...ts.configs.recommended,
   ...svelte.configs.recommended,

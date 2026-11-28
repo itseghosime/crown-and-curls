@@ -1,7 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { applyStaffAction, readStaffDiary, StaffError } from '$lib/server/staff/diary';
 import { clearStaffSession, staffMode, staffPath, staffSession, startStaffLogin } from '$lib/server/staff/auth';
-import { parseStaffDate, type StaffAction } from '$lib/staff';
+import { parseStaffDate, staffDateInput, type StaffAction } from '$lib/staff';
 import type { Actions, PageServerLoad } from './$types';
 
 const messages: Record<string, string> = {
@@ -13,15 +13,17 @@ const messages: Record<string, string> = {
 export const load: PageServerLoad = async ({ cookies, url }) => {
   const mode = staffMode(url);
   const session = staffSession(cookies, url);
+  const today = staffDateInput(new Date().toISOString()).slice(0, 10);
   const signinError = messages[url.searchParams.get('signin') ?? ''] ?? '';
-  if (!session) return { mode, signinError, staff: null, diary: null, error: '' };
+  if (!session) return { mode, today, signinError, staff: null, diary: null, error: '' };
 
   try {
     const diary = await readStaffDiary(session.demo ? session.id : undefined);
-    return { mode, signinError: '', staff: { email: session.email, demo: session.demo }, diary, error: '' };
+    return { mode, today, signinError: '', staff: { email: session.email, demo: session.demo }, diary, error: '' };
   } catch (error) {
     return {
       mode,
+      today,
       signinError: '',
       staff: { email: session.email, demo: session.demo },
       diary: null,

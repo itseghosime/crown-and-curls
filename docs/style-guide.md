@@ -29,7 +29,7 @@ Use these as references for hierarchy and pacing. Create original compositions, 
 | Spacing | Responsive page gutters, a shared content width of 88rem and generous vertical gaps between photographic sections. Align section edges to the same grid. |
 | Surfaces | Thin rules, rounded action buttons and lightly squared photo edges. Use one solid primary action per section and text links for supporting navigation. |
 
-`src/lib/site.css` holds the shared design tokens and the staff diary styles. `src/routes/(public)/editorial.css` holds the homepage layouts and chapter colour. Keep the staff diary static and practical, with a compact request list and details panel on desktop and a single column on phones. Use readable labels and visible states for search, availability and errors. Preserve visible keyboard focus and sufficient contrast, including where type sits over a photo.
+`src/lib/site.css` holds the shared design tokens and the staff diary styles. `src/routes/(public)/editorial.css` holds the homepage layouts and chapter colour. The staff sign-in pairs the salon wordmark and large serif type with an arched salon photograph. The diary uses a blush-to-lilac introduction, compact count cards and porcelain working surfaces. Show request lists and details side by side on desktop and in one column on phones. Organise the day schedule by stylist. Keep the staff workspace free of scroll effects, with clear statuses, keyboard focus and confirmation controls for declines and cancellations.
 
 ## Photography
 

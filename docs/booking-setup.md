@@ -35,7 +35,9 @@ The local `/staff` preview opens sample requests when `STAFF_DEMO=1` is set duri
 
 ## Work in the staff diary
 
-Open a pending request and choose the stylist and agreed time in Lagos time. **Confirm booking** checks the diary before writing an event. Use **Offer another time** to propose a free slot by email and keep the request pending. Use **Decline request** to close an enquiry. For a change or cancellation request, find the customer's original confirmed row, update the appointment there, and mark the change request **Resolved**. The customer email opens a draft in the staff member’s mail app for a manual follow-up.
+Use **Requests** to search and review the inbox, change requests, items needing attention or history. **Stylist schedule** groups confirmed appointments from the Sheet by stylist and Lagos date. Open a booking to see its notes and actions. Calendar holds are checked when staff confirm a time.
+
+Choose the stylist and agreed time and select **Confirm booking**. When automatic email is enabled, **Offer another time** checks a slot and queues an email while the request stays pending. Use **Decline request** to close an enquiry or **Cancel booking** to remove a confirmed appointment. Review the action and confirm it. For a change request, use **Find original appointment**, make the change there and mark the request **Resolved**. **Draft client email** opens the staff member’s mail app with the booking reference and, for a confirmed appointment, its details.
 
 ## Test before opening the form
 

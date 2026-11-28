@@ -1,69 +1,144 @@
 <script lang="ts">
-  import { enhance } from '$app/forms';
   import { resolve } from '$app/paths';
-  import { tick } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import portrait from '../../../images/editorial-campaign.webp';
-  import { staffDateInput, staffDateTime, type StaffBooking } from '$lib/staff';
+  import { parseStaffDate, staffDateInput, staffDateTime, type StaffBooking } from '$lib/staff';
+  import BookingDetails from './BookingDetails.svelte';
   import type { PageProps } from './$types';
 
   let { data, form }: PageProps = $props();
   const views = [
-    { label: 'Pending', value: 'pending' },
+    { label: 'Inbox', value: 'inbox' },
+    { label: 'Changes', value: 'changes' },
+    { label: 'Needs review', value: 'review' },
     { label: 'Confirmed', value: 'confirmed' },
     { label: 'History', value: 'history' },
     { label: 'All', value: 'all' }
   ] as const;
   type View = (typeof views)[number]['value'];
 
-  let view = $state<View>('pending');
-  let search = $state('');
-  let chosen = $state('');
-  let saving = $state(false);
-  let detailsHeading: HTMLHeadingElement | undefined = $state();
+  const closed = new Set(['Declined', 'Cancelled', 'Resolved']);
+  const dayLabel = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', dateStyle: 'full' });
+  const timeLabel = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', timeStyle: 'short' });
+  const asDay = (day: string) => new Date(day + 'T12:00:00Z');
+  const serviceLabel = (row: StaffBooking) => (row.kind === 'change' ? 'Change or cancellation' : row.service);
+  const isInbox = (row: StaffBooking) => row.status === 'Pending' || row.status === 'Needs review';
+  const matchesView: Record<View, (row: StaffBooking) => boolean> = {
+    inbox: isInbox,
+    changes: row => row.kind === 'change' && row.status === 'Pending',
+    review: row => row.status === 'Needs review',
+    confirmed: row => row.status === 'Confirmed',
+    history: row => closed.has(row.status),
+    all: () => true
+  };
 
-  const history = (row: StaffBooking) => ['Declined', 'Cancelled', 'Resolved'].includes(row.status);
-  const pending = (row: StaffBooking) => row.status === 'Pending' || row.status === 'Needs review';
+  let workspace = $state<'requests' | 'schedule'>('requests');
+  let view = $state<View>('inbox');
+  let search = $state('');
+  let relatedEmail = $state('');
+  let chosen = $state('');
+  let selectedDay = $state('');
+  let selectedStylist = $state('');
+  let searchInput: HTMLInputElement | undefined = $state();
+  let details: ReturnType<typeof BookingDetails> | undefined = $state();
+  let ready = $state(false);
+  onMount(() => {
+    ready = true;
+  });
+
   const bookings = $derived(data.diary?.bookings ?? []);
-  const pendingCount = $derived(bookings.filter(pending).length);
-  const confirmedCount = $derived(bookings.filter(row => row.status === 'Confirmed').length);
+  const confirmed = $derived(
+    bookings.filter(row => row.status === 'Confirmed' && row.start && row.end).sort((a, b) => a.start.localeCompare(b.start))
+  );
+  const date = $derived(selectedDay || data.today);
+  const scheduled = $derived(bookingsOn(date));
+  const agenda = $derived(
+    (data.diary?.stylists ?? [])
+      .filter(stylist => !selectedStylist || stylist === selectedStylist)
+      .map(stylist => ({
+        stylist,
+        appointments: scheduled.filter(row => row.stylist === stylist)
+      }))
+  );
+  const stats = $derived({
+    pending: bookings.filter(matchesView.inbox).length,
+    today: bookingsOn(data.today).length,
+    changes: bookings.filter(matchesView.changes).length,
+    review: bookings.filter(matchesView.review).length
+  });
   const query = $derived(search.trim().toLowerCase());
   const visible = $derived(
     bookings.filter(
       row =>
-        (view === 'all' ||
-          (view === 'pending' && pending(row)) ||
-          (view === 'confirmed' && row.status === 'Confirmed') ||
-          (view === 'history' && history(row))) &&
-        (!query || [row.customer, row.email, row.service, row.id].some(value => value.toLowerCase().includes(query)))
+        matchesView[view](row) &&
+        (relatedEmail
+          ? row.email.toLowerCase() === relatedEmail
+          : !query || [row.customer, row.email, row.service, row.id, row.stylist].some(value => value.toLowerCase().includes(query)))
     )
   );
-  const selected = $derived(bookings.find(row => row.id === chosen) ?? visible[0]);
-  const feedback = $derived(form && 'id' in form && form.id === selected?.id ? form : undefined);
+  const actionId = $derived(form && 'id' in form ? form.id : '');
+  const selected = $derived(
+    visible.find(row => row.id === chosen) ??
+      (chosen && chosen === actionId ? bookings.find(row => row.id === chosen) : undefined) ??
+      (relatedEmail && visible.length !== 1 ? undefined : visible[0])
+  );
+  const feedback = $derived(form && actionId === selected?.id ? form : undefined);
 
-  const label = (row: StaffBooking) => (row.kind === 'change' ? 'Change or cancellation' : row.service);
-  const reference = (row: StaffBooking) => row.id.slice(0, 8).toUpperCase();
-  const emailLink = (row: StaffBooking) =>
-    'mailto:' + encodeURIComponent(row.email) + '?subject=' + encodeURIComponent('Crown & Curls booking ' + reference(row));
-
-  function show(next: View) {
-    view = next;
-    chosen = '';
+  function shiftDay(day: string, offset: number) {
+    const value = asDay(day);
+    value.setUTCDate(value.getUTCDate() + offset);
+    return value.toISOString().slice(0, 10);
   }
 
-  async function open(row: StaffBooking) {
+  function bookingsOn(day: string) {
+    const start = parseStaffDate(day + 'T00:00');
+    const end = parseStaffDate(shiftDay(day, 1) + 'T00:00');
+    return confirmed.filter(row => row.start < end && row.end > start);
+  }
+
+  function chooseDate(day: string) {
+    if (!day || parseStaffDate(day + 'T00:00')) selectedDay = day;
+  }
+
+  function agendaTime(value: string) {
+    return staffDateInput(value).startsWith(date) ? timeLabel.format(new Date(value)) : staffDateTime(value);
+  }
+
+  function show(next: View, clearSearch = false) {
+    workspace = 'requests';
+    view = next;
+    chosen = '';
+    relatedEmail = '';
+    if (clearSearch) search = '';
+  }
+
+  function showToday() {
+    selectedDay = '';
+    selectedStylist = '';
+    workspace = 'schedule';
+  }
+
+  async function open(row: StaffBooking, focus = false) {
     chosen = row.id;
     await tick();
-    if (window.matchMedia('(max-width: 760px)').matches) detailsHeading?.focus();
+    if (focus || window.matchMedia('(max-width: 760px)').matches) details?.focusHeading();
+  }
+
+  async function fromSchedule(row: StaffBooking) {
+    show('confirmed', true);
+    await open(row, true);
   }
 
   async function related(row: StaffBooking) {
-    view = 'confirmed';
+    show('confirmed');
     search = row.email;
-    const original = bookings.find(
-      candidate => candidate.status === 'Confirmed' && candidate.email.toLowerCase() === row.email.toLowerCase()
-    );
-    if (original) await open(original);
-    else chosen = '';
+    relatedEmail = row.email.toLowerCase();
+    const matches = confirmed.filter(candidate => candidate.email.toLowerCase() === relatedEmail);
+    if (matches.length === 1) await open(matches[0], true);
+    else {
+      await tick();
+      searchInput?.focus();
+    }
   }
 </script>
 
@@ -72,27 +147,33 @@
   <meta name="robots" content="noindex, nofollow" />
 </svelte:head>
 
+<a class="skip-link" href="#main">Skip to diary</a>
 <div class="staff-shell">
   <header class="staff-header">
-    <a href={resolve('/')} class="staff-brand" aria-label="Crown and Curls home">Crown <i>&amp; Curls</i></a>
+    <a href={resolve('/')} class="wordmark staff-brand" aria-label="Crown and Curls home">
+      <svg class="wordmark-crown" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 17.5 4.6 8l4.4 4 3-6.5 3 6.5 4.4-4L21 17.5Z" /><path d="M4 20h16" />
+      </svg>
+      <span>Crown <i>&amp;</i> Curls</span>
+    </a>
     {#if data.staff}
       <div class="staff-account">
         <span>{data.staff.email}</span>
         <form method="POST" action="?/signOut">
-          <button class="staff-text-button" type="submit">Sign out</button>
+          <button class="staff-button staff-button-quiet" type="submit">Sign out</button>
         </form>
       </div>
     {:else}
-      <a href={resolve('/')} class="staff-text-button">Back to website</a>
+      <a href={resolve('/')} class="staff-text-button">Back to website <span aria-hidden="true">↗</span></a>
     {/if}
   </header>
 
   {#if !data.staff}
     <main class="staff-login" id="main">
       <div class="staff-login-copy">
-        <p class="staff-label">Staff access</p>
+        <p class="staff-label">Private staff access</p>
         <h1>Salon <i>diary.</i></h1>
-        <p>Review appointment requests and manage the styling diary from one place.</p>
+        <p>Review new enquiries and manage the stylist schedules.</p>
         {#if data.signinError || form?.message}
           <p class="staff-notice staff-notice-error" role="alert">{data.signinError || form?.message}</p>
         {/if}
@@ -104,220 +185,219 @@
               {data.mode === 'demo' ? 'Open demo diary' : 'Sign in with Google'} <span aria-hidden="true">↗</span>
             </button>
           </form>
-          {#if data.mode === 'demo'}<p class="staff-hint">Local preview with sample requests.</p>{/if}
+          <p class="staff-hint">
+            {data.mode === 'demo' ? 'Local preview with sample requests.' : 'Use your approved staff Google account.'}
+          </p>
         {/if}
       </div>
-      <img src={portrait} alt="A client beside a brass mirror in the Crown and Curls salon" />
+      <figure class="staff-login-photo">
+        <img src={portrait} alt="A client beside a brass mirror in the Crown and Curls salon" fetchpriority="high" />
+      </figure>
     </main>
   {:else}
     <main class="staff-diary" id="main">
-      <div class="staff-intro">
+      <section class="staff-intro" aria-labelledby="staff-title">
         <div>
           <p class="staff-label">{data.staff.demo ? 'Staff preview' : 'Staff workspace'}</p>
-          <h1>Salon <i>diary.</i></h1>
+          <h1 id="staff-title">Salon <i>diary.</i></h1>
+          <p class="staff-diary-date"><time datetime={data.today}>{dayLabel.format(asDay(data.today))}</time> <span>· Lagos time</span></p>
         </div>
         {#if data.diary}
-          <dl class="staff-counts">
-            <div>
-              <dt>Awaiting review</dt>
-              <dd>{pendingCount}</dd>
-            </div>
-            <div>
-              <dt>Confirmed</dt>
-              <dd>{confirmedCount}</dd>
-            </div>
-          </dl>
+          <div class="staff-source">
+            <p class="staff-label">Booking sources</p>
+            <p>Google Form <span aria-hidden="true">→</span> Private Sheet <span aria-hidden="true">↔</span> Stylist calendars</p>
+            <p class="staff-hint">
+              {data.staff.demo
+                ? 'Sample requests and simulated email.'
+                : data.diary.emailEnabled
+                  ? 'Automatic emails enabled'
+                  : 'Client emails are sent manually'}
+            </p>
+          </div>
         {/if}
-      </div>
-      {#if data.staff.demo}
-        <p class="staff-notice">Sample requests and calendars. Email delivery is simulated.</p>
-      {/if}
+      </section>
+
       {#if data.error}
         <p class="staff-notice staff-notice-error" role="alert">{data.error}</p>
         <a class="staff-button" href={resolve('/staff')}>Refresh diary</a>
       {:else if data.diary}
-        <div class="staff-workspace">
-          <section class="staff-queue" aria-labelledby="staff-queue-title">
-            <div class="staff-queue-head">
-              <h2 id="staff-queue-title">Requests</h2>
-              <a href={resolve('/staff')} class="staff-text-button">Refresh</a>
-            </div>
-            <label class="staff-search">
-              <span class="staff-label">Find a request</span>
-              <input type="search" placeholder="Name, email or reference" bind:value={search} />
-            </label>
-            <div class="staff-filters" aria-label="Filter requests" role="group">
-              {#each views as filter (filter.value)}
-                <button type="button" aria-pressed={view === filter.value} onclick={() => show(filter.value)}>{filter.label}</button>
-              {/each}
-            </div>
-            {#if visible.length}
-              <ul class="staff-request-list" aria-label="Booking requests">
-                {#each visible as row (row.id)}
-                  <li>
-                    <button type="button" class="staff-request" aria-pressed={selected?.id === row.id} onclick={() => open(row)}>
-                      <span>
-                        <strong>{row.customer || 'Customer request'}</strong>
-                        <span>{label(row)}</span>
-                      </span>
-                      <span class="staff-list-meta">
-                        <span class="staff-status" data-status={row.status}>{row.status}</span>
-                        {#if row.start}<small>{staffDateTime(row.start)}</small>{/if}
-                      </span>
-                    </button>
-                  </li>
-                {/each}
-              </ul>
-            {:else}
-              <p class="staff-empty">{query ? 'No requests match your search.' : 'No requests in this view.'}</p>
-            {/if}
-          </section>
+        <div class="staff-overview" role="group" aria-label="Diary overview">
+          <button type="button" disabled={!ready} onclick={() => show('inbox', true)}>
+            <span>Awaiting review</span><strong>{stats.pending}</strong><span aria-hidden="true">↗</span>
+          </button>
+          <button type="button" disabled={!ready} onclick={showToday}>
+            <span>Booked today</span><strong>{stats.today}</strong><span aria-hidden="true">↗</span>
+          </button>
+          <button type="button" disabled={!ready} onclick={() => show('changes', true)}>
+            <span>Change requests</span><strong>{stats.changes}</strong><span aria-hidden="true">↗</span>
+          </button>
+          <button type="button" disabled={!ready} onclick={() => show('review', true)}>
+            <span>Needs attention</span><strong>{stats.review}</strong><span aria-hidden="true">↗</span>
+          </button>
+        </div>
 
-          {#if selected}
-            {@const row = selected}
-            {@const openRequest = row.status === 'Pending'}
-            {@const todayBooking = row.status === 'Confirmed'}
-            {@const retryBooking = row.retryable}
-            {@const useTime = row.kind === 'appointment' && (openRequest || todayBooking || retryBooking)}
-            <section class="staff-details" aria-labelledby="staff-request-title">
-              <div class="staff-detail-head">
-                <div>
-                  <p class="staff-label">Request {reference(row)}</p>
-                  <h2 id="staff-request-title" tabindex="-1" bind:this={detailsHeading}>{row.customer || 'Customer request'}</h2>
-                  <p>{label(row)}</p>
-                </div>
-                <span class="staff-status" data-status={row.status}>{row.status}</span>
+        <div class="staff-toolbar">
+          <div class="staff-navigation" role="group" aria-label="Diary views">
+            <button type="button" disabled={!ready} aria-pressed={workspace === 'requests'} onclick={() => (workspace = 'requests')}>
+              Requests
+            </button>
+            <button type="button" disabled={!ready} aria-pressed={workspace === 'schedule'} onclick={() => (workspace = 'schedule')}>
+              Stylist schedule
+            </button>
+          </div>
+          <a href={resolve('/staff')} class="staff-text-button" data-sveltekit-reload>Refresh diary <span aria-hidden="true">↻</span></a>
+        </div>
+
+        {#if workspace === 'requests'}
+          <div class="staff-workspace">
+            <section class="staff-queue" aria-labelledby="staff-queue-title">
+              <div class="staff-queue-head">
+                <h2 id="staff-queue-title">Requests</h2>
+                <span class="staff-queue-count">{visible.length}</span>
               </div>
-              <dl class="staff-facts">
-                <div>
-                  <dt>Email</dt>
-                  <dd><a href={emailLink(row)} rel="external">{row.email}</a></dd>
-                </div>
-                {#if row.received}<div>
-                    <dt>Received</dt>
-                    <dd>{staffDateTime(row.received)}</dd>
-                  </div>{/if}
-                {#if row.preferred}<div>
-                    <dt>Preferred</dt>
-                    <dd>{row.preferred}</dd>
-                  </div>{/if}
-                {#if row.start}
-                  <div>
-                    <dt>Appointment</dt>
-                    <dd>{row.stylist} · {staffDateTime(row.start)} – {staffDateTime(row.end)} · WAT</dd>
-                  </div>
-                {/if}
-                {#if row.details}<div>
-                    <dt>Client notes</dt>
-                    <dd>{row.details}</dd>
-                  </div>{/if}
-                {#if row.notification}<div>
-                    <dt>Latest email</dt>
-                    <dd>{row.notification}</dd>
-                  </div>{/if}
-              </dl>
-              {#if row.kind === 'change' && openRequest}
-                <p class="staff-hint">Review the original appointment before agreeing a change.</p>
-                <button type="button" class="staff-button" onclick={() => related(row)}>Find confirmed appointments</button>
+              <label class="staff-search">
+                <span class="staff-label">Find a request</span>
+                <input
+                  type="search"
+                  disabled={!ready}
+                  placeholder="Name, email, style or reference"
+                  bind:value={search}
+                  bind:this={searchInput}
+                  oninput={() => (relatedEmail = '')}
+                />
+              </label>
+              <div class="staff-filters" aria-label="Filter requests" role="group">
+                {#each views as filter (filter.value)}
+                  <button type="button" disabled={!ready} aria-pressed={view === filter.value} onclick={() => show(filter.value)}>
+                    {filter.label}
+                  </button>
+                {/each}
+              </div>
+              {#if relatedEmail && visible.length > 1}
+                <p class="staff-hint">Match the appointment date to the client’s request.</p>
               {/if}
-              {#if openRequest || todayBooking || (row.status === 'Needs review' && row.hasEvent)}
-                {#key row.id + row.revision}
-                  <form
-                    method="POST"
-                    action="?/booking"
-                    class="staff-action-form"
-                    use:enhance={() => {
-                      chosen = row.id;
-                      saving = true;
-                      return async ({ update }) => {
-                        try {
-                          await update({ reset: false });
-                        } finally {
-                          saving = false;
-                        }
-                      };
-                    }}
-                  >
-                    <input type="hidden" name="id" value={row.id} />
-                    <input type="hidden" name="revision" value={row.revision} />
-                    {#if useTime}
-                      <div class="staff-field-heading">
-                        <h3>{todayBooking ? 'Schedule a new time' : 'Set an appointment time'}</h3>
-                        <span>Benin City · WAT</span>
-                      </div>
-                      <div class="staff-field-grid">
-                        <label class="staff-stylist">
-                          Stylist
-                          <select name="stylist" value={row.stylist} required>
-                            <option value="">Select stylist</option>
-                            {#each data.diary.stylists as stylist (stylist)}
-                              <option value={stylist} disabled={row.hasEvent && row.stylist !== stylist}>{stylist}</option>
-                            {/each}
-                          </select>
-                        </label>
-                        <label>
-                          Start
-                          <input type="datetime-local" name="start" value={staffDateInput(row.start || row.proposedStart)} required />
-                        </label>
-                        <label>
-                          End
-                          <input type="datetime-local" name="end" value={staffDateInput(row.end || row.proposedEnd)} required />
-                        </label>
-                      </div>
-                    {/if}
-                    {#if data.diary.emailEnabled && (useTime || openRequest || todayBooking)}
-                      <label class="staff-note">
-                        Message to the customer <span>Optional</span>
-                        <textarea name="note" rows="2" maxlength="500"></textarea>
-                      </label>
-                    {/if}
-                    <div class="staff-actions">
-                      {#if useTime}
-                        <button class="staff-button staff-button-primary" name="action" value="confirm" disabled={saving}>
-                          {todayBooking ? 'Reschedule' : 'Confirm booking'}
-                        </button>
-                      {/if}
-                      {#if openRequest && row.kind === 'appointment' && data.diary.emailEnabled}
-                        <button class="staff-button" name="action" value="offer" disabled={saving}>Offer another time</button>
-                      {/if}
-                      {#if openRequest && row.kind === 'change'}
-                        <button class="staff-button staff-button-primary" name="action" value="resolve" formnovalidate disabled={saving}>
-                          Mark resolved
-                        </button>
-                      {/if}
-                      {#if openRequest}
-                        <button class="staff-button staff-button-quiet" name="action" value="decline" formnovalidate disabled={saving}>
-                          Decline request
-                        </button>
-                      {/if}
-                      {#if row.hasEvent && (todayBooking || row.status === 'Needs review')}
-                        <button class="staff-button" name="action" value="refresh" formnovalidate disabled={saving}>
-                          Refresh Calendar
-                        </button>
-                        {#if todayBooking || !retryBooking}
-                          <button class="staff-button staff-button-quiet" name="action" value="cancel" formnovalidate disabled={saving}>
-                            Cancel booking
-                          </button>
-                        {/if}
-                      {/if}
-                    </div>
-                  </form>
-                {/key}
-              {/if}
-              {#if saving}<p class="staff-hint" role="status">Updating the diary…</p>{/if}
-              {#if feedback?.message}
-                <p class="staff-notice" class:staff-notice-error={!('updated' in feedback) || feedback.deliveryIssue} role="status">
-                  {feedback.message}
+              {#if visible.length}
+                <ul class="staff-request-list" aria-label="Booking requests">
+                  {#each visible as row (row.id)}
+                    <li>
+                      <button
+                        type="button"
+                        class="staff-request"
+                        disabled={!ready}
+                        aria-pressed={selected?.id === row.id}
+                        onclick={() => open(row)}
+                      >
+                        <span>
+                          <strong>{row.customer || 'Customer request'}</strong>
+                          <span>{serviceLabel(row)}</span>
+                          {#if row.start || row.received}<small>
+                              {row.start ? staffDateTime(row.start) : staffDateTime(row.received)}
+                            </small>{/if}
+                        </span>
+                        <span class="staff-status" data-status={row.status}>{row.status}</span>
+                      </button>
+                    </li>
+                  {/each}
+                </ul>
+              {:else}
+                <p class="staff-empty">
+                  {relatedEmail
+                    ? 'No confirmed appointments for this email.'
+                    : query
+                      ? 'No requests match your search.'
+                      : 'No requests in this view.'}
                 </p>
               {/if}
             </section>
-          {:else}
-            <section class="staff-details staff-details-empty" aria-label="Request details">
-              <h2>Request details</h2>
-              <p>Choose a request to review the client’s details and available actions.</p>
-            </section>
-          {/if}
-        </div>
+
+            {#if selected}
+              {#key selected.id}
+                <BookingDetails
+                  row={selected}
+                  diary={data.diary}
+                  {feedback}
+                  onRelated={related}
+                  onSubmit={() => (chosen = selected?.id ?? '')}
+                  bind:this={details}
+                />
+              {/key}
+            {:else}
+              <section class="staff-details staff-details-empty" aria-label="Request details">
+                <h2>Request details</h2>
+                <p>Select a request to see client notes and booking actions.</p>
+              </section>
+            {/if}
+          </div>
+        {:else}
+          <section class="staff-schedule" aria-labelledby="staff-schedule-title">
+            <div class="staff-schedule-head">
+              <div>
+                <h2 id="staff-schedule-title">Stylist schedule</h2>
+                <p>Confirmed appointments · Lagos time</p>
+              </div>
+              <div class="staff-schedule-controls">
+                <label>
+                  <span class="staff-label">Date</span>
+                  <input type="date" value={date} onchange={event => chooseDate(event.currentTarget.value)} />
+                </label>
+                <label>
+                  <span class="staff-label">Stylist</span>
+                  <select bind:value={selectedStylist}>
+                    <option value="">All stylists</option>
+                    {#each data.diary.stylists as stylist (stylist)}<option value={stylist}>{stylist}</option>{/each}
+                  </select>
+                </label>
+              </div>
+            </div>
+            <div class="staff-schedule-day">
+              <h3><time datetime={date}>{dayLabel.format(asDay(date))}</time></h3>
+              <div class="staff-day-controls">
+                <button
+                  type="button"
+                  class="staff-button staff-button-quiet"
+                  aria-label="Previous day"
+                  onclick={() => chooseDate(shiftDay(date, -1))}
+                >
+                  ←
+                </button>
+                <button type="button" class="staff-button staff-button-quiet" onclick={() => (selectedDay = '')}>Today</button>
+                <button
+                  type="button"
+                  class="staff-button staff-button-quiet"
+                  aria-label="Next day"
+                  onclick={() => chooseDate(shiftDay(date, 1))}
+                >
+                  →
+                </button>
+              </div>
+            </div>
+            <div class="staff-agenda">
+              {#each agenda as { stylist, appointments } (stylist)}
+                <section class="staff-agenda-stylist" aria-label={stylist + ' schedule'}>
+                  <h3>{stylist}</h3>
+                  {#if appointments.length}
+                    <ul class="staff-request-list">
+                      {#each appointments as row (row.id)}
+                        <li>
+                          <button class="staff-agenda-booking" type="button" onclick={() => fromSchedule(row)}>
+                            <span>{agendaTime(row.start)}–{agendaTime(row.end)}</span>
+                            <span><strong>{row.customer || 'Customer request'}</strong><small>{row.service}</small></span>
+                            <span aria-hidden="true">↗</span>
+                          </button>
+                        </li>
+                      {/each}
+                    </ul>
+                  {:else}
+                    <p class="staff-empty">No confirmed appointments.</p>
+                  {/if}
+                </section>
+              {:else}
+                <p class="staff-empty">No stylist calendars are configured.</p>
+              {/each}
+            </div>
+            <p class="staff-hint">Calendar holds may also affect availability. The diary checks Calendar when you confirm a time.</p>
+          </section>
+        {/if}
       {/if}
     </main>
   {/if}
