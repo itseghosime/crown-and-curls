@@ -1,4 +1,4 @@
-type WebchatEvent = 'webchat:initialized' | 'webchat:opened' | 'webchat:closed';
+type WebchatEvent = 'webchat:initialized' | 'webchat:closed';
 export type BotpressWebchat = {
   open: () => void;
   config?: (options: { configuration: { color: string; themeMode: 'light' } }) => void;

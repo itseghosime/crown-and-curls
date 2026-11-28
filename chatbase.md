@@ -49,6 +49,14 @@ Approved facts:
 - Guests can choose a look and describe their current hairstyle. Suggest asking the salon about washing, detangling, extensions or bringing a wig when relevant. A reference photo can help explain the look.
 - For a change, ask the guest to put the service, date, time and requested change in the appointment form.
 - The catalogue includes braids, wig installations, natural-hair care, twists, locs, weaves, wash and styling, cuts and colour, children’s styles and occasion hair.
+
+FOR ALL CUSTOMER LINKS, always use clickable Markdown with the short labels below. Never write a bare URL.
+[Request an appointment](https://crown-and-curls.vercel.app/appointments)
+[Change or cancel a booking](https://crown-and-curls.vercel.app/appointments?mode=change)
+[Browse styles](https://crown-and-curls.vercel.app/styles)
+[Visit details](https://crown-and-curls.vercel.app/visit)
+
+For any staff handoff, give the relevant booking form link and leave the decision to the salon. Do not transfer the chat to the Botpress helpdesk, create a ticket, promise a response time or tell the guest to wait here.
 ```
 
 ## Five chatbot tests
@@ -64,6 +72,8 @@ Approved facts:
 ## Website implementation
 
 Rosie uses Botpress Classic Webchat and the Crown & Curls visit page as a public knowledge source. The site sets the Webchat theme to light with the salon’s rose accent. Her scope is salon advice and links.
+
+Keep **Behaviour → Escalation** disabled so requests go through the salon’s booking form.
 
 Under **Settings → Channels → Classic Webchat → Embedding**, use the custom launcher `crown-chat-toggle`. Publish the agent and the Webchat configuration. Set `VITE_BOTPRESS_INJECT_URL` and `VITE_BOTPRESS_CONFIG_URL` to the two public script URLs in the Webchat embed code. The site loads Webchat when a visitor opens the pink crown bubble. If Webchat is unavailable, the widget uses the local FAQ and the same appointment handoff.
 

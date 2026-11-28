@@ -24,7 +24,7 @@
   let turns = $state<Turn[]>([]);
   let nextId = 0;
   let hosted: BotpressWebchat | undefined;
-  let offline = false;
+  let offline = $state(false);
   onMount(() => {
     ready = true;
   });
@@ -35,7 +35,6 @@
       connecting = true;
       try {
         const webchat = await loadBotpress();
-        webchat.on('webchat:opened', () => (open = true));
         webchat.on('webchat:closed', dismiss);
         webchat.open();
         hosted = webchat;
@@ -78,8 +77,8 @@
   disabled={!ready}
   aria-label="Ask the salon"
   aria-haspopup="dialog"
-  aria-controls={hasBotpress ? undefined : 'salon-chat'}
-  aria-expanded={open}
+  aria-controls={!hasBotpress || offline ? 'salon-chat' : undefined}
+  aria-expanded={!hasBotpress || offline ? open : undefined}
   aria-busy={connecting}
   onclick={show}
 >
