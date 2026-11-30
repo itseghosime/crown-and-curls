@@ -1797,17 +1797,9 @@ html.menu-open {
   }
 }
 
-.salon-chat-connecting {
-  position: fixed;
-  z-index: 43;
-  inset-inline-end: calc(max(1rem, env(safe-area-inset-right)) + 4.2rem);
-  inset-block-end: calc(max(1rem, env(safe-area-inset-bottom)) + 0.75rem);
-  padding: 0.4rem 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 2rem;
-  background: var(--canvas);
-  color: var(--muted);
-  font-size: 0.84rem;
+/* Keep the vendor panel behind the local dialog until its input is ready. */
+html:has(.salon-chat-launcher[aria-busy='true']) .bpContainer {
+  visibility: hidden;
 }
 .menu-open .salon-chat-launcher {
   visibility: hidden;

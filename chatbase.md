@@ -86,6 +86,6 @@ Rosie uses Botpress Classic Webchat and 87 public website pages, including the h
 
 Keep **Behaviour → Escalation** disabled so requests go through the salon’s booking form.
 
-Under **Settings → Channels → Classic Webchat → Embedding**, use the custom launcher `crown-chat-toggle`. Publish the agent and the Webchat configuration. Set `VITE_BOTPRESS_INJECT_URL` and `VITE_BOTPRESS_CONFIG_URL` to the two public script URLs in the Webchat embed code. The site loads Webchat when a visitor opens the pink crown bubble. If Webchat is unavailable, the widget uses the local FAQ and the same appointment handoff.
+Under **Settings → Channels → Classic Webchat → Embedding**, set the custom launcher selector to `crown-chat-toggle` to hide Botpress’s built-in launcher. Publish the agent and the Webchat configuration. Set `VITE_BOTPRESS_INJECT_URL` and `VITE_BOTPRESS_CONFIG_URL` to the two public script URLs in the Webchat embed code. The site preloads both scripts together on public pages, except on connections using data saver. Tapping the pink crown opens an immediate local panel and starts the Botpress session. When Botpress is ready to receive messages, its chat takes over. If Botpress is unavailable, the same panel provides the local FAQ and booking links.
 
 The capstone brief names Chatbase. Submit Botpress as the alternative if your instructor accepts it. Capture the five tests from the live Botpress Webchat.
