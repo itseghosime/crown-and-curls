@@ -1,7 +1,15 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { applyStaffAction, readStaffDiary, StaffError } from '$lib/server/staff/diary';
-import { clearStaffSession, staffMode, staffPath, staffSession, startStaffLogin } from '$lib/server/staff/auth';
-import { parseStaffDate, staffDateInput, type StaffAction, type StaffPageData } from '$lib/staff';
+import {
+  clearStaffSession,
+  signInWithStaffPassword,
+  staffMode,
+  staffPasswordEnabled,
+  staffPath,
+  staffSession,
+  startStaffLogin
+} from '$lib/server/staff/auth';
+import { parseStaffDate, staffDateInput, type StaffAction } from '$lib/staff';
 import type { Actions, PageServerLoad } from './$types';
 
 const messages: Record<string, string> = {
@@ -10,19 +18,21 @@ const messages: Record<string, string> = {
   unavailable: 'Staff sign-in is being configured.'
 };
 
-export const load: PageServerLoad = async ({ cookies, url }): Promise<StaffPageData> => {
+export const load: PageServerLoad = async ({ cookies, url }) => {
   const mode = staffMode(url);
+  const passwordLogin = staffPasswordEnabled(url);
   const session = staffSession(cookies, url);
   const today = staffDateInput(new Date().toISOString()).slice(0, 10);
   const signinError = messages[url.searchParams.get('signin') ?? ''] ?? '';
-  if (!session) return { mode, today, signinError, staff: null, diary: null, error: '' };
+  if (!session) return { mode, passwordLogin, today, signinError, staff: null, diary: null, error: '' };
 
   try {
     const diary = await readStaffDiary(session.demo ? session.id : undefined);
-    return { mode, today, signinError: '', staff: { email: session.email, demo: session.demo }, diary, error: '' };
+    return { mode, passwordLogin, today, signinError: '', staff: { email: session.email, demo: session.demo }, diary, error: '' };
   } catch (error) {
     return {
       mode,
+      passwordLogin,
       today,
       signinError: '',
       staff: { email: session.email, demo: session.demo },
@@ -39,6 +49,16 @@ export const actions: Actions = {
     const destination = startStaffLogin(cookies, url);
     if (!destination) return fail(503, { message: messages.unavailable });
     redirect(303, destination);
+  },
+  signInPassword: async ({ cookies, url, request }) => {
+    if (!staffPasswordEnabled(url)) return fail(503, { message: 'Email sign-in is unavailable.' });
+    const fields = await request.formData();
+    const email = String(fields.get('email') ?? '');
+    const password = String(fields.get('password') ?? '');
+    if (email.length > 254 || password.length > 256 || signInWithStaffPassword(cookies, url, email, password)) {
+      return fail(401, { message: 'The staff email or password is incorrect.' });
+    }
+    redirect(303, staffPath);
   },
   signOut: ({ cookies }) => {
     clearStaffSession(cookies);

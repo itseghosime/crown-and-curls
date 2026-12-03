@@ -5,9 +5,11 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 
 export const staffPath = '/staff';
 const sessionCookie = 'crown_staff';
+const passwordCookie = 'crown_staff_password';
 const flowCookie = 'crown_staff_login';
 const demoSecret = randomBytes(32).toString('hex');
 const sessionSeconds = 8 * 60 * 60;
+const passwordSessionSeconds = 2 * 60 * 60;
 const loopback = new Set(['localhost', '127.0.0.1', '[::1]']);
 
 type StaffSession = { id: string; email: string; demo: boolean; expires: number };
@@ -64,13 +66,33 @@ export function staffMode(url: URL) {
   return 'unavailable';
 }
 
-export function signed<T>(value: T, secret: string) {
+function passwordAccount(url: URL, settings = staffSettings()) {
+  if (!settings || settings.origin !== url.origin || !env.STAFF_PASSWORD_ACCOUNT) return null;
+  try {
+    const account = JSON.parse(env.STAFF_PASSWORD_ACCOUNT);
+    const email = typeof account?.email === 'string' ? account.email.trim().toLowerCase() : '';
+    const password = account?.password;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || typeof password !== 'string' || password.length < 32 || password.length > 256) {
+      return null;
+    }
+    const key = createHmac('sha256', settings.secret).update('staff-password\0').update(email).update('\0').update(password).digest('hex');
+    return { email, password, key };
+  } catch {
+    return null;
+  }
+}
+
+export function staffPasswordEnabled(url: URL) {
+  return passwordAccount(url) !== null;
+}
+
+function signed<T>(value: T, secret: string) {
   const payload = Buffer.from(JSON.stringify(value)).toString('base64url');
   const signature = createHmac('sha256', secret).update(payload).digest('base64url');
   return payload + '.' + signature;
 }
 
-export function verified<T extends { expires: number }>(value: string | undefined, secret: string): T | null {
+function verified<T extends { expires: number }>(value: string | undefined, secret: string): T | null {
   if (!value || value.length > 4096) return null;
   const [body, signature, extra] = value.split('.');
   if (!body || !signature || extra !== undefined) return null;
@@ -95,18 +117,40 @@ export function staffSession(cookies: Cookies, url: URL) {
   if (!settings && mode !== 'demo') return null;
   if (settings && url.origin !== settings.origin) return null;
   const session = verified<StaffSession>(cookies.get(sessionCookie), settings?.secret ?? demoSecret);
-  if (!session) return null;
-  return (mode === 'demo' ? session.demo : !session.demo && settings?.staff.has(session.email)) ? session : null;
+  if (session && (mode === 'demo' ? session.demo : !session.demo && settings?.staff.has(session.email))) return session;
+
+  const account = passwordAccount(url, settings);
+  if (!account) return null;
+  const passwordSession = verified<StaffSession>(cookies.get(passwordCookie), account.key);
+  return passwordSession && !passwordSession.demo && passwordSession.email === account.email ? passwordSession : null;
 }
 
 export function clearStaffSession(cookies: Cookies) {
   cookies.delete(sessionCookie, { path: staffPath });
+  cookies.delete(passwordCookie, { path: staffPath });
   cookies.delete(flowCookie, { path: staffPath });
 }
 
 function createSession(cookies: Cookies, url: URL, email: string, demo: boolean, secret: string) {
   const session: StaffSession = { id: randomBytes(24).toString('base64url'), email, demo, expires: Date.now() + sessionSeconds * 1000 };
   cookies.set(sessionCookie, signed(session, secret), cookieOptions(url, sessionSeconds));
+}
+
+export function signInWithStaffPassword(cookies: Cookies, url: URL, email: string, password: string) {
+  const account = passwordAccount(url);
+  if (!account) return 'unavailable';
+  const digest = (value: string) => createHash('sha256').update(value).digest();
+  const matches = timingSafeEqual(digest(password), digest(account.password));
+  if (email.trim().toLowerCase() !== account.email || !matches) return 'denied';
+  clearStaffSession(cookies);
+  const session: StaffSession = {
+    id: randomBytes(24).toString('base64url'),
+    email: account.email,
+    demo: false,
+    expires: Date.now() + passwordSessionSeconds * 1000
+  };
+  cookies.set(passwordCookie, signed(session, account.key), cookieOptions(url, passwordSessionSeconds));
+  return null;
 }
 
 export function startStaffLogin(cookies: Cookies, url: URL) {
@@ -168,6 +212,7 @@ export async function finishStaffLogin(cookies: Cookies, url: URL) {
     const identity = await profile.json();
     const email = typeof identity.email === 'string' ? identity.email.toLowerCase() : '';
     if (!identity.sub || identity.email_verified !== true || !settings.staff.has(email)) return 'denied';
+    cookies.delete(passwordCookie, { path: staffPath });
     createSession(cookies, url, email, false, settings.secret);
     return null;
   } catch {

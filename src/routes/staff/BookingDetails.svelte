@@ -6,14 +6,12 @@
   let {
     row,
     diary,
-    readonly = false,
     feedback,
     onRelated,
     onSubmit
   }: {
     row: StaffBooking;
     diary: StaffDiary;
-    readonly?: boolean;
     feedback?: Feedback;
     onRelated: (row: StaffBooking) => void;
     onSubmit: () => void;
@@ -75,12 +73,10 @@
     <p class="staff-notice" class:staff-notice-error={!feedback.updated || feedback.deliveryIssue} role="status">{feedback.message}</p>
   {/if}
   <dl class="staff-facts">
-    {#if !readonly}
-      <div>
-        <dt>Email</dt>
-        <dd><a href={emailLink} rel="external">{row.email}</a></dd>
-      </div>
-    {/if}
+    <div>
+      <dt>Email</dt>
+      <dd><a href={emailLink} rel="external">{row.email}</a></dd>
+    </div>
     {#if row.received}
       <div>
         <dt>Received</dt>
@@ -112,22 +108,20 @@
       </div>
     {/if}
   </dl>
-  {#if !readonly}
-    <div class="staff-actions staff-client-actions">
-      {#if row.email}<a href={emailLink} class="staff-button staff-button-quiet" rel="external">
-          Draft client email <span aria-hidden="true">↗</span>
-        </a>{/if}
-      {#if pending && row.kind === 'change'}
-        <button type="button" class="staff-button staff-button-quiet" onclick={() => onRelated(row)}>Find original appointment</button>
-      {/if}
-    </div>
+  <div class="staff-actions staff-client-actions">
+    {#if row.email}<a href={emailLink} class="staff-button staff-button-quiet" rel="external">
+        Draft client email <span aria-hidden="true">↗</span>
+      </a>{/if}
     {#if pending && row.kind === 'change'}
-      <p class="staff-hint">Update the original appointment before marking this request resolved.</p>
-    {:else if pending && row.kind === 'complaint'}
-      <p class="staff-hint">Follow up with the guest before marking this report resolved.</p>
+      <button type="button" class="staff-button staff-button-quiet" onclick={() => onRelated(row)}>Find original appointment</button>
     {/if}
+  </div>
+  {#if pending && row.kind === 'change'}
+    <p class="staff-hint">Update the original appointment before marking this request resolved.</p>
+  {:else if pending && row.kind === 'complaint'}
+    <p class="staff-hint">Follow up with the guest before marking this report resolved.</p>
   {/if}
-  {#if !readonly && (pending || confirmed || canRefresh || canSetTime)}
+  {#if pending || confirmed || canRefresh || canSetTime}
     {#key row.revision}
       <form
         method="POST"

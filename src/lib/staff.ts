@@ -35,17 +35,6 @@ export type StaffDiary = {
   emailEnabled: boolean;
 };
 
-export type StaffPageData = {
-  mode: 'google' | 'demo' | 'review' | 'unavailable';
-  today: string;
-  signinError: string;
-  staff: { email: string; demo: boolean } | null;
-  diary: StaffDiary | null;
-  error: string;
-};
-
-export type StaffPageFeedback = { id?: string; message?: string; updated?: boolean; deliveryIssue?: boolean };
-
 export type StaffCommand = {
   action: StaffAction;
   id: string;

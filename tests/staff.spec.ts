@@ -1,19 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-test('the reviewer route stays disabled without a dedicated password', async ({ page }) => {
-  const response = await page.goto('/staff/review');
-  expect(response?.headers()['cache-control']).toBe('private, no-store');
-  expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow');
-  await expect(page.getByText('Staff sign-in is being configured.')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Requests', exact: true })).toHaveCount(0);
-
-  const action = await page.request.post('/staff/review?/signIn', {
-    headers: { origin: new URL(page.url()).origin, accept: 'application/json', 'x-sveltekit-action': 'true' },
-    form: { email: 'reviewer@crownandcurls.example', password: 'test-only-unconfigured' }
-  });
-  expect(await action.json()).toMatchObject({ type: 'failure', status: 503 });
-});
-
 test('the signed-out staff route does not expose requests or accept booking actions', async ({ page }) => {
   const response = await page.goto('/staff');
   expect(response?.headers()['cache-control']).toBe('private, no-store');
@@ -21,6 +7,7 @@ test('the signed-out staff route does not expose requests or accept booking acti
   expect(response?.headers()['referrer-policy']).toBe('same-origin');
   await expect(page.getByRole('heading', { name: 'Salon diary.' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Requests', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('form', { name: 'Sign in with email' })).toHaveCount(0);
   await expect
     .poll(() => page.locator('.staff-login-photo img').evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBeGreaterThan(0);
@@ -32,6 +19,11 @@ test('the signed-out staff route does not expose requests or accept booking acti
   const result = await action.json();
   expect(result).toMatchObject({ type: 'failure', status: 401 });
   expect(result.data).toContain('Sign in to update the diary.');
+  const passwordLogin = await page.request.post('/staff?/signInPassword', {
+    headers: { origin: new URL(page.url()).origin, accept: 'application/json', 'x-sveltekit-action': 'true' },
+    form: { email: 'marker@example.com', password: 'unconfigured-test-password' }
+  });
+  expect(await passwordLogin.json()).toMatchObject({ type: 'failure', status: 503 });
 });
 
 test('a native staff form passes the same-origin check', async ({ page }) => {
