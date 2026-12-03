@@ -100,27 +100,77 @@ export async function openBotpress() {
   }
 }
 
-export function enableBotpressKeyboardLinks() {
-  const selector = '.bpContainer a.bpMessageBlocksTextLink:not([href])';
+export function botpressChatRoot() {
+  return document.querySelector('.bpChatContainer #fab-root')?.shadowRoot;
+}
+
+type ChatLink = { label: string; href: string };
+
+export function enableBotpressKeyboardLinks(links: Record<string, ChatLink> & { complaint: ChatLink }) {
+  const root = botpressChatRoot();
+  if (!root) return;
+  const selector = 'a.bpMessageBlocksTextLink';
+  const localLinks = new Map(Object.values(links).map(link => [link.label.toLowerCase(), link.href]));
+  const style = document.createElement('style');
+  style.textContent = 'a.bpMessageBlocksTextLink:focus-visible { outline: 2px solid #8a4656; outline-offset: 2px; }';
+  root.append(style);
+
+  function setDestination(link: HTMLAnchorElement, href: string) {
+    link.href = href;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.dataset.salonLink = '';
+  }
+
   const update = () => {
-    for (const link of document.querySelectorAll<HTMLElement>(selector)) {
-      link.setAttribute('role', 'link');
-      link.tabIndex = 0;
+    for (const link of root.querySelectorAll<HTMLAnchorElement>(`${selector}:not([href])`)) {
+      const destination = localLinks.get(link.textContent?.trim().toLowerCase() ?? '');
+      if (destination) setDestination(link, destination);
+      else {
+        link.setAttribute('role', 'link');
+        link.tabIndex = 0;
+      }
+    }
+
+    // Botpress can stream the report label as plain text. Keep the same destination available.
+    for (const message of root.querySelectorAll('.bpMessageContainer:has(.bpMessageAvatarContainer) p.bpMessageBlocksTextText')) {
+      const complaint = links.complaint;
+      const label = complaint.label.toLowerCase();
+      if (!message.textContent?.toLowerCase().includes(label)) continue;
+      if (Array.from(message.querySelectorAll('a')).some(link => link.textContent?.trim().toLowerCase() === label)) continue;
+      const link = document.createElement('a');
+      link.className = 'bpMessageBlocksTextLink';
+      link.textContent = complaint.label;
+      setDestination(link, complaint.href);
+      message.append(' ', link);
     }
   };
   const observer = new MutationObserver(update);
-  observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+  observer.observe(root, { childList: true, characterData: true, subtree: true });
   update();
 
   function activate(event: KeyboardEvent) {
-    if (event.key !== 'Enter' || event.repeat || !(event.target instanceof HTMLAnchorElement) || !event.target.matches(selector)) return;
+    if (
+      event.key !== 'Enter' ||
+      event.repeat ||
+      !(event.target instanceof HTMLAnchorElement) ||
+      !event.target.matches(`${selector}:not([href])`)
+    )
+      return;
     event.preventDefault();
     event.target.click();
   }
 
-  document.addEventListener('keydown', activate);
+  function followNativeLink(event: MouseEvent) {
+    if (event.target instanceof Element && event.target.closest('a[data-salon-link]')) event.stopPropagation();
+  }
+
+  root.addEventListener('keydown', activate as EventListener);
+  root.addEventListener('click', followNativeLink as EventListener, true);
   return () => {
     observer.disconnect();
-    document.removeEventListener('keydown', activate);
+    root.removeEventListener('keydown', activate as EventListener);
+    root.removeEventListener('click', followNativeLink as EventListener, true);
+    style.remove();
   };
 }

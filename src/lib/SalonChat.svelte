@@ -2,7 +2,14 @@
   import { afterNavigate } from '$app/navigation';
   import { asset, resolve } from '$app/paths';
   import { onMount, tick } from 'svelte';
-  import { enableBotpressKeyboardLinks, hasBotpress, openBotpress, warmBotpress, type BotpressWebchat } from '$lib/botpress-webchat';
+  import {
+    botpressChatRoot,
+    enableBotpressKeyboardLinks,
+    hasBotpress,
+    openBotpress,
+    warmBotpress,
+    type BotpressWebchat
+  } from '$lib/botpress-webchat';
   import { answerSalonQuestion, chatQuestionLimit, chatSuggestions, type ChatAnswer } from '$lib/salon-chat';
 
   const links = {
@@ -56,7 +63,7 @@
         return;
       }
       hosted = webchat;
-      stopKeyboardLinks = enableBotpressKeyboardLinks();
+      stopKeyboardLinks = enableBotpressKeyboardLinks(links);
       webchat.on('webchat:closed', () => launcher.focus());
       if (!dialog.open) {
         webchat.close();
@@ -103,7 +110,7 @@
 
     await tick();
     if (document.activeElement === launcher) {
-      document.querySelector<HTMLElement>('.bpContainer .bpComposerInput')?.focus({ preventScroll: true });
+      botpressChatRoot()?.querySelector<HTMLElement>('.bpComposerInput')?.focus({ preventScroll: true });
     }
   }
 
