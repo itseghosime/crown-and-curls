@@ -3,12 +3,12 @@
   import mirror from '../../../../images/film/film-04-mirror-2400.webp';
   import mirrorSmall from '../../../../images/film/film-04-mirror-1280.webp';
   import { reveal } from '$lib/reveal';
+  import { salonHours } from '$lib/salon-contact';
   import '../pages.css';
 
-  // Only facts the site already states. Hours and a street address are still to be confirmed by the salon.
   const facts = [
     { label: 'Where', value: 'Ugbowo, Benin City' },
-    { label: 'Hours', value: 'Ask the salon to confirm before visiting' },
+    { label: 'Hours', value: salonHours },
     { label: 'Bookings', value: 'Confirmed by a stylist after checking the diary' }
   ];
 
@@ -37,7 +37,8 @@
     },
     {
       q: 'Who do I contact about a previous visit?',
-      a: 'Describe what happened in an enquiry so a member of the salon team can follow up.'
+      a: 'Tell us what happened so a member of the salon team can follow up.',
+      link: resolve('/appointments?mode=complaint')
     }
   ];
 </script>
@@ -103,6 +104,7 @@
       <details>
         <summary>{item.q}<span aria-hidden="true"></span></summary>
         <p>{item.a}</p>
+        {#if item.link}<p><a class="text-link" href={item.link}>Report a problem</a></p>{/if}
       </details>
     {/each}
   </div>

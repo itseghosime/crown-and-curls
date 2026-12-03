@@ -1,4 +1,6 @@
-export type ChatAnswer = { text: string; link?: 'appointment' | 'change' | 'visit' | 'styles' };
+import { salonHours } from '$lib/salon-contact';
+
+export type ChatAnswer = { text: string; link?: 'appointment' | 'change' | 'complaint' | 'visit' | 'styles' };
 
 const confirm: ChatAnswer = {
   text: 'I can’t confirm or reserve a time. A stylist checks the diary first, then contacts you to confirm. Tell the salon the style and time you’d prefer in your request.',
@@ -96,8 +98,8 @@ const topics: { answer: ChatAnswer; examples: string[] }[] = [
   },
   {
     answer: {
-      text: 'Ask the salon to confirm opening hours before you visit. You can include the day you have in mind in your enquiry.',
-      link: 'appointment'
+      text: `Crown & Curls is open ${salonHours}. A stylist still checks the diary before confirming an appointment.`,
+      link: 'visit'
     },
     examples: [
       'What are your opening hours?',
@@ -111,17 +113,20 @@ const topics: { answer: ChatAnswer; examples: string[] }[] = [
   },
   {
     answer: {
-      text: 'The salon team handles longer Saturday styles and concerns about past visits directly. Include what happened or what you’d like to book so the team can follow up.',
-      link: 'appointment'
+      text: 'The salon team handles concerns about past visits. Tell them what happened and include the date and service if you remember them.',
+      link: 'complaint'
     },
     examples: [
       'I want to report a problem with my last visit',
       'I would like to make a complaint',
-      'Who handles a long style on Saturday?',
       'What if I was unhappy with the service?',
       'Nobody got back to me about a previous appointment',
       'How can I speak to someone on the salon team?'
     ]
+  },
+  {
+    answer: confirm,
+    examples: ['Who handles a long style on Saturday?', 'Can someone help with long Saturday braids?']
   },
   {
     answer: {

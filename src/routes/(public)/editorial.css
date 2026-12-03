@@ -100,6 +100,7 @@
   align-items: center;
   gap: 1rem 2rem;
   padding-top: 1.1rem;
+  padding-inline-end: 4.75rem;
   border-top: 1px solid #ffffff4d;
   font-size: 0.7rem;
   font-weight: 600;
@@ -1164,13 +1165,15 @@
     padding-inline: 1.3rem;
   }
   .hero-foot {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
     gap: 0.4rem 1rem;
     white-space: normal;
     letter-spacing: 0.12em;
     font-size: 0.6rem;
+  }
+  .hero-credit {
+    justify-self: start;
   }
   .hero-chip {
     display: none;

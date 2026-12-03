@@ -79,6 +79,9 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.8rem;
 }
+.book-modes label:last-child {
+  grid-column: 1 / -1;
+}
 .book-modes label {
   position: relative;
   display: grid;

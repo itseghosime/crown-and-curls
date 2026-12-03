@@ -33,6 +33,21 @@ test('a native staff form passes the same-origin check', async ({ page }) => {
   expect((await response).status()).toBe(303);
 });
 
+test('staff can resolve a visit report without creating an appointment', async ({ page }) => {
+  await page.goto('http://127.0.0.1:4174/staff');
+  await page.getByRole('button', { name: 'Open demo diary' }).click();
+  await page.getByRole('button', { name: /^Needs attention/ }).click();
+  const reports = page.getByRole('list', { name: 'Booking requests' });
+  await reports.getByRole('button', { name: /Efe Cole.*Visit report/ }).click();
+  const detail = page.getByRole('region', { name: 'Efe Cole' });
+  await expect(detail.getByRole('button', { name: 'Confirm booking' })).toHaveCount(0);
+  await expect(detail.getByRole('link', { name: 'Draft client email' })).toHaveAttribute('href', /visit%20report/);
+  await detail.getByRole('button', { name: 'Mark resolved' }).click();
+  await expect(detail.getByRole('status')).toHaveText('Visit report marked resolved.');
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  await expect(reports.getByRole('button', { name: /Efe Cole.*Resolved/ })).toBeVisible();
+});
+
 test('staff can find the original appointment, browse its day and manage enquiries', async ({ page }) => {
   await page.goto('http://127.0.0.1:4174/staff');
   await page.getByRole('button', { name: 'Open demo diary' }).click();

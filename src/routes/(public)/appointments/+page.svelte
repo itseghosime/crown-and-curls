@@ -4,6 +4,7 @@
   import { browser } from '$app/environment';
   import { page } from '$app/state';
   import { categories } from '$lib/catalog';
+  import { enquiryModes } from '$lib/salon-contact';
   import { drift } from '$lib/motion';
   import { reveal } from '$lib/reveal';
   import portrait from '../../../../images/updo-front.webp';
@@ -22,7 +23,10 @@
     const fromStyle = page.url.searchParams.get('service') ?? '';
     return services.some(item => item.value === fromStyle) ? fromStyle : '';
   });
-  let mode = $derived(browser && page.url.searchParams.get('mode') === 'change' ? 'change' : 'request');
+  let mode = $derived.by<keyof typeof enquiryModes>(() => {
+    const value = browser ? page.url.searchParams.get('mode') : null;
+    return value === 'change' || value === 'complaint' ? value : 'request';
+  });
 
   let chosen = $derived(services.find(item => item.value === selected));
 
@@ -31,7 +35,7 @@
     try {
       const url = new URL(formUrl);
       if (!['http:', 'https:'].includes(url.protocol)) return;
-      if (modeParam) url.searchParams.set(modeParam, mode === 'request' ? 'Request an appointment' : 'Change or cancel');
+      if (modeParam) url.searchParams.set(modeParam, enquiryModes[mode]);
       if (serviceParam) {
         if (mode === 'request' && chosen) url.searchParams.set(serviceParam, chosen.name);
         else url.searchParams.delete(serviceParam);
@@ -79,13 +83,18 @@
         <div class="book-modes">
           <label class:is-on={mode === 'request'}>
             <input type="radio" value="request" bind:group={mode} />
-            <strong>Request an appointment</strong>
+            <strong>{enquiryModes.request}</strong>
             <small>A new visit for a look you choose.</small>
           </label>
           <label class:is-on={mode === 'change'}>
             <input type="radio" value="change" bind:group={mode} />
-            <strong>Change or cancel</strong>
+            <strong>{enquiryModes.change}</strong>
             <small>An appointment that is already confirmed.</small>
+          </label>
+          <label class:is-on={mode === 'complaint'}>
+            <input type="radio" value="complaint" bind:group={mode} />
+            <strong>{enquiryModes.complaint}</strong>
+            <small>Ask the salon to follow up about a past visit.</small>
           </label>
         </div>
       </fieldset>
@@ -124,19 +133,26 @@
             <p class="book-hint">Not sure? Describe the look in your enquiry, or <a href={resolve('/styles')}>browse the styles</a>.</p>
           {/if}
         </div>
-      {:else}
+      {:else if mode === 'change'}
         <div class="book-step">
           <p class="book-label"><span>02</span> Tell us what to change</p>
           <p class="book-hint">
             Include the name, day and look of your existing appointment and what you would like instead. A stylist confirms any new time.
           </p>
         </div>
+      {:else}
+        <div class="book-step">
+          <p class="book-label"><span>02</span> Tell us what happened</p>
+          <p class="book-hint">Include the date and service if you remember them. A member of the salon team will review your report.</p>
+        </div>
       {/if}
 
       <div class="book-step">
         <p class="book-label"><span>03</span> Send the enquiry</p>
         {#if formLink}
-          <a class="button button-solid book-send" href={formLink} rel="external">Open enquiry form <span aria-hidden="true">↗</span></a>
+          <a class="button button-solid book-send" href={formLink} rel="external">
+            {mode === 'complaint' ? 'Open report form' : 'Open enquiry form'} <span aria-hidden="true">↗</span>
+          </a>
         {:else}
           <p class="book-closed">The salon’s appointment request form is currently unavailable.</p>
         {/if}

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
-  import { staffDateInput, staffDateTime, type StaffBooking, type StaffDiary } from '$lib/staff';
+  import { staffDateInput, staffDateTime, staffServiceLabel, type StaffBooking, type StaffDiary } from '$lib/staff';
 
   type Feedback = { message?: string; updated?: boolean; deliveryIssue?: boolean };
   let {
@@ -21,7 +21,7 @@
   let saving = $state(false);
 
   const name = $derived(row.customer || 'Customer request');
-  const service = $derived(row.kind === 'change' ? 'Change or cancellation' : row.service);
+  const service = $derived(staffServiceLabel(row));
   const reference = $derived(row.id.slice(0, 8).toUpperCase());
   const pending = $derived(row.status === 'Pending');
   const confirmed = $derived(row.status === 'Confirmed');
@@ -43,11 +43,13 @@
         '.',
       Declined: 'Thank you for your request. We are unable to confirm this appointment.',
       Cancelled: 'Your appointment has been cancelled.',
-      Resolved: 'We have reviewed your appointment change request.'
+      Resolved:
+        row.kind === 'complaint' ? 'We have reviewed your report about your visit.' : 'We have reviewed your appointment change request.'
     };
     const update = row.status === 'Pending' || row.status === 'Needs review' ? '' : updates[row.status];
-    const body = [salut, update, 'Booking reference ' + reference, 'Crown & Curls'].filter(Boolean).join('\n\n');
-    const subject = 'Crown & Curls booking ' + reference;
+    const kind = row.kind === 'complaint' ? 'visit report' : 'booking';
+    const body = [salut, update, 'Reference ' + reference, 'Crown & Curls'].filter(Boolean).join('\n\n');
+    const subject = 'Crown & Curls ' + kind + ' ' + reference;
     return 'mailto:' + encodeURIComponent(row.email) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 
@@ -116,6 +118,8 @@
   </div>
   {#if pending && row.kind === 'change'}
     <p class="staff-hint">Update the original appointment before marking this request resolved.</p>
+  {:else if pending && row.kind === 'complaint'}
+    <p class="staff-hint">Follow up with the guest before marking this report resolved.</p>
   {/if}
   {#if pending || confirmed || canRefresh || canSetTime}
     {#key row.revision}
@@ -162,7 +166,7 @@
             </label>
           </div>
         {/if}
-        {#if diary.emailEnabled && (canSetTime || pending || confirmed)}
+        {#if diary.emailEnabled && row.kind !== 'complaint' && (canSetTime || pending || confirmed)}
           <label class="staff-note">
             Message to the customer <span>Optional</span>
             <textarea name="note" rows="2" maxlength="500"></textarea>
@@ -177,7 +181,7 @@
           {#if pending && row.kind === 'appointment' && diary.emailEnabled}
             <button class="staff-button" name="action" value="offer" disabled={saving}>Offer another time</button>
           {/if}
-          {#if pending && row.kind === 'change'}
+          {#if pending && row.kind !== 'appointment'}
             <button class="staff-button staff-button-primary" name="action" value="resolve" formnovalidate disabled={saving}>
               Mark resolved
             </button>
@@ -188,7 +192,7 @@
             </button>
           {/if}
         </div>
-        {#if pending || canCancel}
+        {#if (pending && row.kind !== 'complaint') || canCancel}
           <details class="staff-decision">
             <summary>{pending ? 'Decline request' : 'Cancel booking'}</summary>
             <p>{pending ? 'This moves the request to History.' : 'This removes the reservation from the stylist’s Calendar.'}</p>

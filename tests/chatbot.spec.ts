@@ -1,5 +1,18 @@
 import { expect, test } from '@playwright/test';
 
+test('a visit complaint opens the report flow', async ({ page }) => {
+  await page.goto('/visit');
+  await page.getByRole('button', { name: 'Ask the salon', exact: true }).click();
+  const chat = page.getByRole('dialog');
+  await chat.getByRole('textbox', { name: 'Your question' }).fill('I want to report a problem with my last visit');
+  await chat.getByRole('button', { name: 'Send', exact: true }).click();
+  await chat.getByRole('link', { name: 'Report a problem' }).click();
+  await expect(page).toHaveURL(/\/appointments\?mode=complaint$/);
+  await expect(page.getByRole('radio', { name: /^Report a problem/ })).toBeChecked();
+  await expect(page.getByText('Tell us what happened')).toBeVisible();
+  await expect(page.locator('#appointment-style')).toHaveCount(0);
+});
+
 test('the salon chat answers the five capstone questions and hands changes to appointments', async ({ page }) => {
   await page.goto('/visit');
   const launcher = page.getByRole('button', { name: 'Ask the salon', exact: true });

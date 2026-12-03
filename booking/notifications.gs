@@ -19,8 +19,8 @@ function queueStaffEmail_(sheet, booking, type, note, revision) {
   const plain = [
     'Hello ' + (booking.customer || 'there') + ',',
     'Your Crown & Curls request is ' + type.toLowerCase() + '.',
-    'Booking reference: ' + reference,
-    'Service: ' + booking.service
+    (booking.kind === 'complaint' ? 'Report reference: ' : 'Booking reference: ') + reference,
+    ...(booking.kind === 'complaint' ? [] : ['Service: ' + booking.service])
   ];
   if (['Confirmed', 'Moved', 'Time offered'].includes(type)) {
     const offered = type === 'Time offered';
@@ -30,7 +30,13 @@ function queueStaffEmail_(sheet, booking, type, note, revision) {
     );
   }
   if (type === 'Time offered') plain.push('Please reply if this time works for you. We will confirm it after checking the diary.');
-  if (type === 'Received') plain.push('A stylist will contact you after checking availability.');
+  if (type === 'Received') {
+    plain.push(
+      booking.kind === 'complaint'
+        ? 'The salon team will review what happened and follow up.'
+        : 'A stylist will contact you after checking availability.'
+    );
+  }
   if (note) plain.push(note);
   plain.push('Crown & Curls, Ugbowo');
   messages.appendRow([

@@ -110,6 +110,7 @@ function demoDiary(id: string) {
         details: 'Bringing a glueless lace unit.'
       }),
       seed('Ada James', { kind: 'change', service: 'Wash & set', details: 'Please move the appointment to a later time.' }),
+      seed('Efe Cole', { kind: 'complaint', details: 'I would like to speak with the salon about my last visit.' }),
       seed('Ada James', {
         service: 'Wash & set',
         stylist: 'Joy',
@@ -161,7 +162,7 @@ function demoAction(diary: StaffDiary, command: StaffCommand): StaffReply {
       break;
     }
     case 'decline':
-      if (!open) throw new StaffError('Only a pending request can be declined.');
+      if (!open || booking.kind === 'complaint') throw new StaffError('Only a pending appointment or change can be declined.');
       booking.status = 'Declined';
       message = 'Request declined.';
       break;
@@ -171,9 +172,9 @@ function demoAction(diary: StaffDiary, command: StaffCommand): StaffReply {
       message = 'Appointment cancelled.';
       break;
     case 'resolve':
-      if (!open || booking.kind !== 'change') throw new StaffError('Choose a pending change request.');
+      if (!open || booking.kind === 'appointment') throw new StaffError('Choose a pending change request or visit report.');
       booking.status = 'Resolved';
-      message = 'Change request marked resolved.';
+      message = booking.kind === 'complaint' ? 'Visit report marked resolved.' : 'Change request marked resolved.';
       notify = false;
       break;
     case 'refresh':

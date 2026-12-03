@@ -132,7 +132,7 @@ function staffRecord_(tab, rowNumber, first, meta, titles, cells) {
     service: value('Requested style') || 'Style to discuss',
     preferred: value('Preferred days and times'),
     details: value('Details for the stylist'),
-    kind: row.action === 'Change or cancel' ? 'change' : 'appointment',
+    kind: row.action === 'Report a problem' ? 'complaint' : row.action === 'Change or cancel' ? 'change' : 'appointment',
     status: !row.status ? 'Pending' : row.status === 'Pending calendar write' ? 'Needs review' : row.status,
     stylist: String(row.stylist || ''),
     start: date(row.confirmedStart),
@@ -212,7 +212,7 @@ function staffAction_(sheet, tab, input) {
       notification = 'Time offered';
       break;
     case 'decline':
-      if (!pending) throw new Error('Only a pending request can be declined.');
+      if (!pending || booking.kind === 'complaint') throw new Error('Only a pending appointment or change can be declined.');
       row.tab.getRange(row.rowNumber, row.first + 3).setValue('Declined');
       message = 'Request declined.';
       notification = 'Declined';
@@ -227,9 +227,9 @@ function staffAction_(sheet, tab, input) {
       if (!row.eventId || row.status === 'Cancelled') throw new Error('Choose an active appointment with a Calendar event.');
       return { message: refreshDiaryBooking_(row) };
     case 'resolve':
-      if (!pending || booking.kind !== 'change') throw new Error('Choose a pending change request.');
+      if (!pending || booking.kind === 'appointment') throw new Error('Choose a pending change request or visit report.');
       row.tab.getRange(row.rowNumber, row.first + 3).setValue('Resolved');
-      message = 'Change request marked resolved.';
+      message = booking.kind === 'complaint' ? 'Visit report marked resolved.' : 'Change request marked resolved.';
       break;
     default:
       throw new Error('Unknown booking action.');

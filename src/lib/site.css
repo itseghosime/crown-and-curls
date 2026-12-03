@@ -1798,8 +1798,12 @@ html.menu-open {
 }
 
 /* Keep the vendor panel behind the local dialog until its input is ready. */
-html:has(.salon-chat-launcher[aria-busy='true']) .bpContainer {
+html:has(.salon-chat-launcher[aria-busy='true'], .salon-chat[open]) .bpContainer {
   visibility: hidden;
+}
+.bpContainer a.bpMessageBlocksTextLink:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .menu-open .salon-chat-launcher {
   visibility: hidden;

@@ -28,6 +28,15 @@ test('the hero film has no visitor controls', async ({ page }) => {
   await expect(page.locator('.hero button')).toHaveCount(0);
 });
 
+test('the chat launcher leaves the hero film disclosure readable', async ({ page }) => {
+  await open(page, '/');
+  const credit = await page.locator('.hero-credit').boundingBox();
+  const crown = await page.getByRole('button', { name: 'Ask the salon' }).boundingBox();
+  expect(credit).not.toBeNull();
+  expect(crown).not.toBeNull();
+  expect(credit!.x + credit!.width).toBeLessThan(crown!.x);
+});
+
 test('a new page opens at the top even after scrolling far down', async ({ page }) => {
   await open(page, '/');
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight * 0.7));

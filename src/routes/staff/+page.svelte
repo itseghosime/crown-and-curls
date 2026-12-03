@@ -2,7 +2,7 @@
   import { resolve } from '$app/paths';
   import { onMount, tick } from 'svelte';
   import portrait from '../../../images/editorial-campaign.webp';
-  import { parseStaffDate, staffDateInput, staffDateTime, type StaffBooking } from '$lib/staff';
+  import { parseStaffDate, staffDateInput, staffDateTime, staffServiceLabel, type StaffBooking } from '$lib/staff';
   import BookingDetails from './BookingDetails.svelte';
   import type { PageProps } from './$types';
 
@@ -21,12 +21,12 @@
   const dayLabel = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', dateStyle: 'full' });
   const timeLabel = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', timeStyle: 'short' });
   const asDay = (day: string) => new Date(day + 'T12:00:00Z');
-  const serviceLabel = (row: StaffBooking) => (row.kind === 'change' ? 'Change or cancellation' : row.service);
+  const serviceLabel = staffServiceLabel;
   const isInbox = (row: StaffBooking) => row.status === 'Pending' || row.status === 'Needs review';
   const matchesView: Record<View, (row: StaffBooking) => boolean> = {
     inbox: isInbox,
     changes: row => row.kind === 'change' && row.status === 'Pending',
-    review: row => row.status === 'Needs review',
+    review: row => row.status === 'Needs review' || (row.kind === 'complaint' && row.status === 'Pending'),
     confirmed: row => row.status === 'Confirmed',
     history: row => closed.has(row.status),
     all: () => true
@@ -73,7 +73,10 @@
         matchesView[view](row) &&
         (relatedEmail
           ? row.email.toLowerCase() === relatedEmail
-          : !query || [row.customer, row.email, row.service, row.id, row.stylist].some(value => value.toLowerCase().includes(query)))
+          : !query ||
+            [row.customer, row.email, row.service, serviceLabel(row), row.id, row.stylist].some(value =>
+              value.toLowerCase().includes(query)
+            ))
     )
   );
   const actionId = $derived(form && 'id' in form ? form.id : '');

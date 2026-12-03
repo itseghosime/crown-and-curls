@@ -12,7 +12,7 @@ export type StaffBooking = {
   service: string;
   preferred: string;
   details: string;
-  kind: 'appointment' | 'change';
+  kind: 'appointment' | 'change' | 'complaint';
   status: BookingStatus;
   stylist: string;
   start: string;
@@ -23,6 +23,11 @@ export type StaffBooking = {
   hasEvent: boolean;
   retryable: boolean;
 };
+
+export function staffServiceLabel(row: StaffBooking) {
+  if (row.kind === 'complaint') return 'Visit report';
+  return row.kind === 'change' ? 'Change or cancellation' : row.service;
+}
 
 export type StaffDiary = {
   bookings: StaffBooking[];

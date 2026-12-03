@@ -37,6 +37,8 @@ The local `/staff` preview opens sample requests when `STAFF_DEMO=1` is set duri
 
 Use **Requests** to search and review the inbox, change requests, items needing attention or history. **Stylist schedule** groups confirmed appointments from the Sheet by stylist and Lagos date. Open a booking to see its notes and actions. Calendar holds are checked when staff confirm a time.
 
+Visit reports use **Report a problem** on the same Google Form. They appear in **Needs review**. Follow up directly, then select **Mark resolved**. Reports have no appointment time or calendar action.
+
 Choose the stylist and agreed time and select **Confirm booking**. When automatic email is enabled, **Offer another time** checks a slot and queues an email while the request stays pending. Use **Decline request** to close an enquiry or **Cancel booking** to remove a confirmed appointment. Review the action and confirm it. For a change request, use **Find original appointment**, make the change there and mark the request **Resolved**. **Draft client email** opens the staff member’s mail app with the booking reference and, for a confirmed appointment, its details.
 
 ## Test before opening the form

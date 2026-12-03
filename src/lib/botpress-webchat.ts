@@ -2,6 +2,7 @@ type WebchatEvent = 'webchat:initialized' | 'webchat:ready' | 'webchat:closed';
 export type BotpressWebchat = {
   open: () => void;
   close: () => void;
+  sendMessage: (message: string) => Promise<void>;
   config?: (options: { configuration: { color: string; themeMode: 'light' } }) => void;
   on: (event: WebchatEvent, callback: () => void) => () => void;
 };
@@ -97,4 +98,29 @@ export async function openBotpress() {
     webchat.close();
     throw error;
   }
+}
+
+export function enableBotpressKeyboardLinks() {
+  const selector = '.bpContainer a.bpMessageBlocksTextLink:not([href])';
+  const update = () => {
+    for (const link of document.querySelectorAll<HTMLElement>(selector)) {
+      link.setAttribute('role', 'link');
+      link.tabIndex = 0;
+    }
+  };
+  const observer = new MutationObserver(update);
+  observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+  update();
+
+  function activate(event: KeyboardEvent) {
+    if (event.key !== 'Enter' || event.repeat || !(event.target instanceof HTMLAnchorElement) || !event.target.matches(selector)) return;
+    event.preventDefault();
+    event.target.click();
+  }
+
+  document.addEventListener('keydown', activate);
+  return () => {
+    observer.disconnect();
+    document.removeEventListener('keydown', activate);
+  };
 }

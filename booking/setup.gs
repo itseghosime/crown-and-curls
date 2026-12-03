@@ -17,10 +17,10 @@ function setupCrownAndCurls() {
 
     form
       .setDescription(
-        'Request a visit to Crown & Curls in Ugbowo, Benin City, or ask us to change an existing appointment. A stylist checks the diary and contacts you to confirm.'
+        'Request or change an appointment, or report a problem with a past visit. A stylist checks the diary before confirming any appointment.'
       )
       .setConfirmationMessage(
-        'Your request has been received. A stylist will check the diary and contact you. Please wait for their confirmation before coming in.'
+        'Thank you. The salon team has received your message. If you requested an appointment, wait for a stylist to confirm before coming in.'
       )
       .setCollectEmail(false)
       .setLimitOneResponsePerUser(false)
@@ -32,7 +32,7 @@ function setupCrownAndCurls() {
     const request = 'Request an appointment';
     const action = (existing.get(actionTitle)?.asMultipleChoiceItem() ?? form.addMultipleChoiceItem())
       .setTitle(actionTitle)
-      .setChoiceValues([request, 'Change or cancel'])
+      .setChoiceValues([request, 'Change or cancel', 'Report a problem'])
       .setRequired(true);
 
     const nameTitle = 'Name';
@@ -58,7 +58,7 @@ function setupCrownAndCurls() {
     (existing.get(detailsTitle)?.asParagraphTextItem() ?? form.addParagraphTextItem())
       .setTitle(detailsTitle)
       .setHelpText(
-        'For a change or cancellation, include the existing date, time and service and what you want changed. For a new style, tell us about your current hair or anything we should know.'
+        'For a problem, tell us what happened and the visit date and service if you remember. For a change, include the appointment date, time and what should change. For a new style, tell us about your current hair.'
       );
 
     if (form.getDestinationId() !== sheet.getId()) {

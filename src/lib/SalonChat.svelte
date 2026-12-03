@@ -2,12 +2,13 @@
   import { afterNavigate } from '$app/navigation';
   import { asset, resolve } from '$app/paths';
   import { onMount, tick } from 'svelte';
-  import { hasBotpress, openBotpress, warmBotpress, type BotpressWebchat } from '$lib/botpress-webchat';
+  import { enableBotpressKeyboardLinks, hasBotpress, openBotpress, warmBotpress, type BotpressWebchat } from '$lib/botpress-webchat';
   import { answerSalonQuestion, chatQuestionLimit, chatSuggestions, type ChatAnswer } from '$lib/salon-chat';
 
   const links = {
     appointment: { href: resolve('/appointments'), label: 'Request an appointment' },
     change: { href: resolve('/appointments?mode=change'), label: 'Change or cancel a booking' },
+    complaint: { href: resolve('/appointments?mode=complaint'), label: 'Report a problem' },
     visit: { href: resolve('/visit'), label: 'Visit details' },
     styles: { href: resolve('/styles'), label: 'Browse styles' }
   };
@@ -18,6 +19,8 @@
   let conversation = $state<HTMLDivElement>();
   let input = $state<HTMLInputElement>();
   let draft = $state('');
+  let queued = $state('');
+  let sending = $state(false);
   let open = $state(false);
   let ready = $state(false);
   let connecting = $state(false);
@@ -25,19 +28,21 @@
   let nextId = 0;
   let hosted = $state.raw<BotpressWebchat>();
   let offline = $state(false);
+  let stopKeyboardLinks: (() => void) | undefined;
+  const joining = $derived(connecting || Boolean(hosted && open));
   onMount(() => {
     ready = true;
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (!connection?.saveData) warmBotpress();
+    return () => stopKeyboardLinks?.();
   });
 
   async function show() {
+    if (dialog.open) return;
     if (hosted) {
       hosted.open();
       return;
     }
-    if (dialog.open) return;
-
     const shouldConnect = hasBotpress && !offline && !connecting;
     if (shouldConnect) connecting = true;
     dialog.showModal();
@@ -46,20 +51,55 @@
 
     try {
       const webchat = await openBotpress();
-      hosted = webchat;
-      webchat.on('webchat:closed', () => launcher.focus());
-      if (!dialog.isConnected || !dialog.open) {
+      if (!dialog.isConnected) {
         webchat.close();
         return;
       }
-      open = false;
-      dialog.close();
+      hosted = webchat;
+      stopKeyboardLinks = enableBotpressKeyboardLinks();
+      webchat.on('webchat:closed', () => launcher.focus());
+      if (!dialog.open) {
+        webchat.close();
+        return;
+      }
     } catch {
       offline = true;
-      return;
     } finally {
       connecting = false;
     }
+
+    if (dialog.open && (queued || (hosted && !draft.trim() && document.activeElement !== input))) await continueChat();
+  }
+
+  async function continueChat() {
+    if (sending || !dialog.open) return;
+    if (!hosted) {
+      const question = queued;
+      queued = '';
+      if (question) await ask(question);
+      return;
+    }
+
+    if (queued) {
+      const question = queued;
+      sending = true;
+      try {
+        await hosted.sendMessage(question);
+      } catch {
+        hosted.close();
+        hosted = undefined;
+        offline = true;
+        if (dialog.open && queued) await ask(question);
+        return;
+      } finally {
+        queued = '';
+        sending = false;
+      }
+    }
+
+    if (!dialog.open) return;
+    open = false;
+    dialog.close();
 
     await tick();
     if (document.activeElement === launcher) {
@@ -70,7 +110,24 @@
   function dismiss() {
     if (!open || dialog.open) return;
     open = false;
+    if (queued && !sending) {
+      draft = queued;
+      queued = '';
+    }
+    hosted?.close();
     launcher.focus();
+  }
+
+  async function submit(question: string) {
+    const text = question.trim().slice(0, chatQuestionLimit);
+    if (!text || queued) return;
+    if (joining) {
+      queued = text;
+      draft = '';
+      if (hosted) await continueChat();
+    } else {
+      await ask(text);
+    }
   }
 
   async function ask(question: string) {
@@ -114,17 +171,18 @@
       <div>
         <p>Crown &amp; Curls</p>
         <h2 id="salon-chat-title">
-          {#if connecting}Rosie{:else}Ask the <em>salon.</em>{/if}
+          {#if joining}Rosie{:else}Ask the <em>salon.</em>{/if}
         </h2>
       </div>
       <button class="salon-chat-close" type="button" aria-label="Close chat" onclick={() => dialog.close()}>×</button>
     </header>
-    {#if connecting}
+    {#if joining}
       <div class="salon-chat-log">
         <div class="salon-chat-message">
-          <p role="status">Connecting to Rosie…</p>
+          <p role="status">{sending ? 'Sending your question…' : connecting ? 'Connecting to Rosie…' : 'Rosie is ready.'}</p>
           <a href={links.appointment.href}>{links.appointment.label} <span aria-hidden="true">↗</span></a>
         </div>
+        {#if queued}<p class="salon-chat-message salon-chat-guest">{queued}</p>{/if}
       </div>
     {:else}
       <div
@@ -158,26 +216,27 @@
           </div>
         {/each}
       </div>
-      <form
-        class="salon-chat-form"
-        onsubmit={event => {
-          event.preventDefault();
-          void ask(draft);
-        }}
-      >
-        <label for="salon-chat-question" class="visually-hidden">Your question</label>
-        <input
-          id="salon-chat-question"
-          type="text"
-          placeholder="Ask a question…"
-          autocomplete="off"
-          bind:value={draft}
-          bind:this={input}
-          maxlength={chatQuestionLimit}
-          required
-        />
-        <button type="submit" disabled={!draft.trim()}>Send <span aria-hidden="true">↑</span></button>
-      </form>
     {/if}
+    <form
+      class="salon-chat-form"
+      onsubmit={event => {
+        event.preventDefault();
+        void submit(draft);
+      }}
+    >
+      <label for="salon-chat-question" class="visually-hidden">Your question</label>
+      <input
+        id="salon-chat-question"
+        type="text"
+        placeholder={joining ? 'Ask Rosie a question…' : 'Ask a question…'}
+        autocomplete="off"
+        bind:value={draft}
+        bind:this={input}
+        maxlength={chatQuestionLimit}
+        required
+        readonly={Boolean(queued)}
+      />
+      <button type="submit" disabled={!draft.trim() || Boolean(queued)}>Send <span aria-hidden="true">↑</span></button>
+    </form>
   </div>
 </dialog>
