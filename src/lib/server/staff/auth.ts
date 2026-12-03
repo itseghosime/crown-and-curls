@@ -64,13 +64,13 @@ export function staffMode(url: URL) {
   return 'unavailable';
 }
 
-function signed<T>(value: T, secret: string) {
+export function signed<T>(value: T, secret: string) {
   const payload = Buffer.from(JSON.stringify(value)).toString('base64url');
   const signature = createHmac('sha256', secret).update(payload).digest('base64url');
   return payload + '.' + signature;
 }
 
-function verified<T extends { expires: number }>(value: string | undefined, secret: string): T | null {
+export function verified<T extends { expires: number }>(value: string | undefined, secret: string): T | null {
   if (!value || value.length > 4096) return null;
   const [body, signature, extra] = value.split('.');
   if (!body || !signature || extra !== undefined) return null;

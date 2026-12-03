@@ -1,7 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { applyStaffAction, readStaffDiary, StaffError } from '$lib/server/staff/diary';
 import { clearStaffSession, staffMode, staffPath, staffSession, startStaffLogin } from '$lib/server/staff/auth';
-import { parseStaffDate, staffDateInput, type StaffAction } from '$lib/staff';
+import { parseStaffDate, staffDateInput, type StaffAction, type StaffPageData } from '$lib/staff';
 import type { Actions, PageServerLoad } from './$types';
 
 const messages: Record<string, string> = {
@@ -10,7 +10,7 @@ const messages: Record<string, string> = {
   unavailable: 'Staff sign-in is being configured.'
 };
 
-export const load: PageServerLoad = async ({ cookies, url }) => {
+export const load: PageServerLoad = async ({ cookies, url }): Promise<StaffPageData> => {
   const mode = staffMode(url);
   const session = staffSession(cookies, url);
   const today = staffDateInput(new Date().toISOString()).slice(0, 10);
